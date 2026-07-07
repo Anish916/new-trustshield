@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Audit Log | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        keyframes: {
+          'fade-in-up': {
+            '0%': { opacity: '0', transform: 'translateY(12px)' },
+            '100%': { opacity: '1', transform: 'translateY(0)' }
+          },
+          'slide-down': {
+            '0%': { opacity: '0', maxHeight: '0', paddingTop: '0', paddingBottom: '0' },
+            '100%': { opacity: '1', maxHeight: '300px' }
+          }
+        },
+        animation: {
+          'fade-in-up': 'fade-in-up 0.4s ease-out both',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  /* Custom scrollbar */
+  .details-content-scroll::-webkit-scrollbar {
+    height: 5px;
+    width: 5px;
+  }
+  .details-content-scroll::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 6px;
+  }
+  .details-content-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 6px;
+  }
+  .details-content-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Stagger row animations */
+  .audit-row { animation: fade-in-up 0.35s ease-out both; }
+  .audit-row:nth-child(1) { animation-delay: 0.04s; }
+  .audit-row:nth-child(2) { animation-delay: 0.08s; }
+  .audit-row:nth-child(3) { animation-delay: 0.12s; }
+  .audit-row:nth-child(4) { animation-delay: 0.16s; }
+  .audit-row:nth-child(5) { animation-delay: 0.20s; }
+  .audit-row:nth-child(6) { animation-delay: 0.24s; }
+  .audit-row:nth-child(7) { animation-delay: 0.28s; }
+  .audit-row:nth-child(8) { animation-delay: 0.32s; }
+  .audit-row:nth-child(9) { animation-delay: 0.36s; }
+  .audit-row:nth-child(10) { animation-delay: 0.40s; }
+
+  @keyframes fade-in-up {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Search input focus glow */
+  .search-input:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  }
+
+  /* Row hover accent */
+  .audit-row td:first-child {
+    position: relative;
+  }
+  .audit-row td:first-child::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: transparent;
+    border-radius: 0 3px 3px 0;
+    transition: background 0.2s ease;
+  }
+  .audit-row:hover td:first-child::before {
+    background: #ef4444;
+  }
+
+  /* Details panel animation */
+  .detail-panel {
+    animation: detail-expand 0.25s ease-out;
+  }
+  @keyframes detail-expand {
+    0% { opacity: 0; transform: translateY(-4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body class="bg-stone-50 text-stone-900 font-sans h-screen overflow-hidden flex flex-col antialiased" style="font-family: 'Inter', sans-serif;">
+<div class="flex h-full">
+<!-- SideNavBar -->
+<aside class="admin-navbar hidden md:flex">
+<div class="admin-top-section">
+<div class="admin-logo">
+<img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/>
+</div>
+</div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined" data-icon="message">message</span>
+<span>Requests Received</span>
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined" data-icon="corporate_fare">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span>Credit log</span>
+</a>
+
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a class="active" href="/admin-audit-log">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<!-- Main Content -->
+<main class="admin-main flex-1 overflow-y-auto bg-stone-50" style="margin-left: 260px;">
+<div class="max-w-[1320px] mx-auto px-6 lg:px-10 py-8 space-y-6">
+
+  <!-- ═══ Page Header ═══ -->
+  <div class="animate-fade-in-up">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <!-- Left: Title Block -->
+      <div class="flex items-start gap-4">
+        <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-lg shadow-red-200/50">
+          <span class="material-symbols-outlined text-white" style="font-size: 24px; font-variation-settings:'FILL' 1;">shield</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-stone-900 tracking-tight leading-tight">Audit Log</h1>
+          <p class="text-sm text-stone-500 mt-0.5">Track all employee actions — saved tasks, generated reports, and deliveries.</p>
+        </div>
+      </div>
+
+      <!-- Right: Stats + Search -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <!-- Record Count Chip -->
+        <div class="flex items-center gap-2.5 bg-white border border-stone-200 rounded-xl px-4 py-2.5 shadow-sm">
+          <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-red-500" style="font-size: 18px; font-variation-settings:'FILL' 1;">monitoring</span>
+          </div>
+          <div class="leading-none">
+            <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">Records</p>
+            <span class="text-xl font-extrabold text-stone-900">{{ entries|length }}</span>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" style="font-size: 18px;">search</span>
+          <input
+            class="search-input w-56 pl-9 pr-4 py-2.5 text-sm bg-white border border-stone-200 rounded-xl placeholder:text-stone-400 focus:outline-none focus:border-red-300 transition-all duration-200"
+            id="auditSearch"
+            placeholder="Search logs..."
+            type="search"
+            onkeyup="filterAuditLogs()"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Table Card ═══ -->
+  <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden" style="animation: fade-in-up 0.45s ease-out 0.1s both;">
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[800px] text-left" id="auditTable">
+        <thead>
+          <tr class="border-b border-stone-100">
+            <th class="px-6 py-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider">Date & Time</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider">Employee</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider">Action</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-stone-400 uppercase tracking-wider">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% if entries %}
+          {% for entry in entries %}
+          <tr class="audit-row border-b border-stone-50 hover:bg-red-50/30 transition-colors duration-150 cursor-default group">
+            <!-- Date & Time -->
+            <td class="px-6 py-4 align-top">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-stone-100 flex items-center justify-center flex-shrink-0 group-hover:bg-red-100/60 transition-colors">
+                  <span class="material-symbols-outlined text-stone-400 group-hover:text-red-500 transition-colors" style="font-size: 16px;">schedule</span>
+                </div>
+                <div>
+                  <div class="text-sm font-semibold text-stone-800">{{ entry.timestamp[:10] }}</div>
+                  <div class="text-xs text-stone-400 tabular-nums">{{ entry.timestamp[11:19] }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Employee Name -->
+            <td class="px-6 py-4 align-top">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-stone-200 to-stone-300 flex items-center justify-center flex-shrink-0 text-[11px] font-bold text-stone-600 uppercase">
+                  {{ (entry.employee_name or 'N')[0] }}
+                </div>
+                <span class="text-sm font-medium text-stone-700">{{ entry.employee_name or 'Unknown' }}</span>
+              </div>
+            </td>
+
+            <!-- Email -->
+            <td class="px-6 py-4 align-top">
+              <span class="text-sm text-stone-500">{{ entry.employee_email }}</span>
+            </td>
+
+            <!-- Action Badge -->
+            <td class="px-6 py-4 align-top">
+              {% if entry.action == 'SAVE_TASK_DATA' %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                  Saved Task
+                </span>
+              {% elif entry.action == 'DELIVER_REQUEST' %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Delivered
+                </span>
+              {% elif entry.action == 'GENERATE_REPORT' %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Generated
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-50 text-stone-600 border border-stone-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                  {{ entry.action }}
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Details -->
+            <td class="px-6 py-4 align-top">
+              <details class="group/detail inline-block">
+                <summary class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-red-600 hover:bg-red-50 cursor-pointer select-none outline-none transition-all duration-150 list-none border border-transparent hover:border-red-100">
+                  <span class="material-symbols-outlined transition-transform duration-200 group-open/detail:rotate-90" style="font-size: 14px;">chevron_right</span>
+                  View
+                </summary>
+                <div class="detail-panel mt-3 p-6 bg-[#fcfcfc] border border-stone-200/60 rounded-xl overflow-x-auto max-h-72 overflow-y-auto details-content-scroll min-w-[320px]">
+                  {% if entry.details is mapping %}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8">
+                      {% for key, value in entry.details.items() %}
+                        {% if value is mapping %}
+                          <div class="flex flex-col col-span-1 sm:col-span-2 mt-2 mb-1">
+                            <span class="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-4">{{ key|replace('_', ' ')|title }}</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-8 pl-4 border-l-2 border-stone-200/50">
+                              {% for subkey, subvalue in value.items() %}
+                                <div class="flex flex-col">
+                                  <span class="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-1.5">{{ subkey|replace('_', ' ')|title }}</span>
+                                  <span class="text-[15px] font-semibold text-stone-800 break-words">{{ subvalue if subvalue else '-' }}</span>
+                                </div>
+                              {% endfor %}
+                            </div>
+                          </div>
+                        {% else %}
+                          <div class="flex flex-col">
+                            <span class="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-1.5">{{ key|replace('_', ' ')|title }}</span>
+                            <span class="text-[15px] font-semibold text-stone-800 break-words">{{ value if value else '-' }}</span>
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <div class="font-mono text-xs text-stone-600 whitespace-pre-wrap break-all">{{ entry.details|tojson }}</div>
+                  {% endif %}
+                </div>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr class="empty-state">
+            <td colspan="5" class="px-6 py-20 text-center">
+              <div class="flex flex-col items-center gap-3">
+                <div class="w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-stone-300" style="font-size: 32px;">history_toggle_off</span>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-stone-500">No audit entries yet</p>
+                  <p class="text-xs text-stone-400 mt-0.5">Actions will appear here as employees use the system.</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</main>
+</div>
+
+<script>
+function filterAuditLogs() {
+  const input = document.getElementById('auditSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('.audit-row');
+  let hasVisibleRows = false;
+
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    if (text.includes(input)) {
+      row.style.display = '';
+      hasVisibleRows = true;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  // Handle empty state
+  let emptyState = document.querySelector('.search-empty-state');
+  if (!emptyState) {
+    const tbody = document.querySelector('#auditTable tbody');
+    emptyState = document.createElement('tr');
+    emptyState.className = 'search-empty-state';
+    emptyState.innerHTML = `
+      <td colspan="5" class="px-6 py-16 text-center">
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-stone-100 flex items-center justify-center">
+            <span class="material-symbols-outlined text-stone-300" style="font-size: 28px;">search_off</span>
+          </div>
+          <p class="text-sm font-medium text-stone-500">No matching records found</p>
+        </div>
+      </td>
+    `;
+    emptyState.style.display = 'none';
+    if(tbody) tbody.appendChild(emptyState);
+  }
+
+  if (!hasVisibleRows && rows.length > 0) {
+    emptyState.style.display = '';
+  } else if (emptyState) {
+    emptyState.style.display = 'none';
+  }
+}
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,339 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CRMpro | Admin Control Panel Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        color: #1c1917;
+        line-height: 1.5;
+    }
+
+    /* Animations */
+    @keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.98) translateY(12px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.2); }
+        50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .animate-fade-in {
+        animation: fadeInScale 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .admin-badge {
+        animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+
+    /* Input Focus Refinements */
+    input {
+        transition: all 0.25s ease !important;
+        font-family: 'Inter', sans-serif !important;
+    }
+    input:focus {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.1) !important;
+    }
+
+    /* Button Hover */
+    button[type="submit"] {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        letter-spacing: 0.01em;
+    }
+    button[type="submit"]:hover {
+        box-shadow: 0 12px 24px -8px rgba(185, 28, 28, 0.45) !important;
+        transform: translateY(-1px);
+        filter: brightness(108%);
+    }
+
+    /* Feature Cards */
+    .feature-card {
+        transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -6px rgba(220, 38, 38, 0.15);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #fef2f2; }
+    ::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b91c1c; }
+
+    /* Left panel diagonal stripe decoration */
+    .diagonal-stripe {
+        background: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 8px,
+            rgba(220, 38, 38, 0.04) 8px,
+            rgba(220, 38, 38, 0.04) 16px
+        );
+    }
+    .shimmer-effect {
+        animation: shimmer 2.5s infinite linear;
+    }
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "primary": "#dc2626",
+                    "primary-dark": "#b91c1c",
+                    "on-primary": "#ffffff",
+                    "background": "#ffffff",
+                    "surface": "#fdfbfc",
+                    "on-surface": "#1c1917",
+                    "outline": "#e7bcb8",
+                    "surface-container": "#fef2f2"
+                },
+                "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+                },
+                "spacing": {
+                    "unit": "8px",
+                    "stack-md": "16px",
+                    "stack-sm": "8px",
+                    "margin-desktop": "40px",
+                    "container-max": "1280px",
+                    "margin-mobile": "16px",
+                    "stack-lg": "32px",
+                    "gutter": "24px"
+                },
+                "fontFamily": {
+                    "headline-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "mono": ["JetBrains Mono"]
+                }
+            }
+        }
+    }
+</script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-red-50/20 text-stone-900 min-h-screen flex flex-col">
+
+<!-- TopAppBar -->
+<header class="bg-white/95 backdrop-blur-md border-b border-red-100 sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop h-20 max-w-[1280px] mx-auto">
+  <div class="flex items-center gap-3">
+    <img alt="CRMpro Logo" class="h-14 w-auto" src="/static/images/crmlogo.jpeg">
+    <span class="ml-2 text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 border border-red-200 px-3 py-1 rounded-full">Admin Portal</span>
+  </div>
+  <a class="bg-white text-red-700 border border-red-200 font-semibold px-6 py-2.5 rounded-xl cursor-pointer transition-all duration-200 hover:bg-red-50 active:scale-95 shadow-sm" href="/signin">
+    Executive Login
+  </a>
+</div>
+</header>
+
+<!-- Main Content Area -->
+<main class="flex-grow flex items-center justify-center py-12 px-margin-mobile flex-1">
+<div class="w-full max-w-[1280px] mx-auto bg-white rounded-[32px] overflow-hidden shadow-[0_24px_60px_-15px_rgba(220,38,38,0.14)] border border-red-100 grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[720px] animate-fade-in">
+
+  <!-- Left Side: Admin Brand Panel (solid red with white content) -->
+  <div class="lg:col-span-6 bg-gradient-to-br from-red-700 via-red-600 to-red-800 p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden diagonal-stripe shadow-[inset_0_1px_3px_rgba(255,255,255,0.4)]">
+    <!-- Glossy Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/20 pointer-events-none mix-blend-overlay"></div>
+    <!-- Abstract decorative circles -->
+    <div class="absolute -top-28 -left-28 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-28 -right-28 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/4 right-8 w-72 h-72 border border-white/10 rounded-full pointer-events-none"></div>
+    <div class="absolute bottom-1/4 left-8 w-52 h-52 border-2 border-white/10 rounded-full pointer-events-none"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] border border-white/5 rounded-full pointer-events-none"></div>
+
+    <div class="relative z-10 flex-grow flex flex-col justify-center my-auto">
+
+      <!-- TrustShield 360 Logo + Wordmark -->
+      <div class="flex items-center gap-4 mb-8">
+        <!-- Shield SVG Logo -->
+        <div class="flex-shrink-0 w-24 h-24 rounded-[28px] bg-gradient-to-b from-white/25 to-white/10 border-t border-white/40 border-b border-black/10 flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_2px_4px_rgba(255,255,255,0.3)] backdrop-blur-md relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent opacity-50"></div>
+          <svg class="w-13 h-13 drop-shadow-md relative z-10" fill="white" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 52px; height: 52px;">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 3.79-2.53 7.34-6 8.35-3.47-1.01-6-4.56-6-8.35V6.43l6-2.25zM10.5 15.5l-3.5-3.5 1.41-1.41 2.09 2.08 5.09-5.09 1.41 1.42-6.5 6.5z"/>
+          </svg>
+        </div>
+        <!-- Wordmark -->
+        <div>
+          <p class="text-white/70 text-xs font-mono uppercase tracking-[0.25em] mb-1 font-semibold text-shadow-sm">Operations Control Console</p>
+          <p style="font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 36px; color: white; line-height: 1.1; letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">TrustShield 360</p>
+        </div>
+      </div>
+
+      <!-- Decorative divider -->
+      <div class="flex items-center gap-4 mb-8">
+        <div class="h-px flex-1 bg-white/20"></div>
+        <span class="text-white/40 text-xs font-mono tracking-widest uppercase">Admin Gateway</span>
+        <div class="h-px flex-1 bg-white/20"></div>
+      </div>
+
+      <!-- Main Playfair Display headline -->
+      <div class="mb-8">
+        <h1 style="font-family: 'Playfair Display', Georgia, serif; font-weight: 800; color: white; font-size: 42px; line-height: 1.18; letter-spacing: -0.015em;">
+          Business Intelligence<br>
+          <em style="font-style: italic; color: #fca5a5;">&amp; Risk Assessment</em>
+        </h1>
+        
+        <!-- Live System Status -->
+        <div class="mt-12 flex items-center gap-6 p-5 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md shadow-2xl relative overflow-hidden group">
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent shimmer-effect"></div>
+          <div class="flex-shrink-0 flex items-center justify-center relative">
+            <div class="w-3 h-3 bg-emerald-400 rounded-full z-10 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></div>
+            <div class="w-3 h-3 bg-emerald-400 rounded-full absolute animate-ping opacity-75"></div>
+          </div>
+          <div class="flex flex-col gap-1 z-10">
+            <span class="text-white/60 text-[10px] font-mono tracking-[0.15em] uppercase">System Status</span>
+            <span class="text-white font-medium text-sm drop-shadow-md">Secure Connection Established</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Login Form -->
+  <div class="lg:col-span-6 bg-white p-12 lg:p-20 flex flex-col justify-center">
+    <div class="w-full">
+      <div class="mb-10 text-left">
+        <span class="admin-badge inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-1.5 text-red-700 font-semibold text-xs tracking-wider uppercase mb-4 border border-red-200">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1">verified_user</span>
+          Staff Clearance Required
+        </span>
+        <h2 class="text-stone-900 font-bold text-[32px] tracking-tight mb-2 leading-none">Admin Gateway</h2>
+        <p class="text-stone-500 text-sm">Authorized admin access only. Enter your staff credentials to proceed.</p>
+      </div>
+
+      {% if error %}
+      <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700 shadow-sm">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form action="/admin-signin" class="flex flex-col gap-5" method="post">
+        <!-- Staff ID Field -->
+        <div class="space-y-2">
+          <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="admin-id">Staff / Admin ID</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-500 z-10">badge</span>
+            <input class="w-full pl-12 pr-4 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="admin-id" name="admin_id" placeholder="ADM-2048" required type="text" value="{{ form_data.admin_id if form_data else '' }}">
+          </div>
+        </div>
+
+        <!-- Work Email Field -->
+        <div class="space-y-2">
+          <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="email">Work Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-500 z-10">mail</span>
+            <input class="w-full pl-12 pr-4 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="email" name="email" placeholder="admin@crmpro.local" required type="email" value="{{ form_data.email if form_data else '' }}">
+          </div>
+        </div>
+
+
+
+        <!-- Password Field -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="password">Password</label>
+            <a class="text-red-600 font-semibold text-xs hover:underline" href="/admin-forgot-password">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-500 z-10">lock</span>
+            <input class="w-full pl-12 pr-11 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="password" name="password" placeholder="Password" required type="password">
+            <button type="button" id="toggle-password" class="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-red-600 transition-colors z-10">
+              <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="w-full mt-4 py-4 bg-red-700 text-white font-bold text-base rounded-2xl shadow-lg shadow-red-700/20 hover:shadow-red-700/30 active:scale-[0.98] transition-all duration-200 flex justify-center items-center gap-2" type="submit">
+          <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1">lock_open</span>
+          Access Admin Console
+        </button>
+      </form>
+
+      <div class="mt-8 pt-6 border-t border-red-100 text-center flex flex-col gap-2">
+        <p class="font-medium text-sm text-stone-500">
+          Not an admin? <a class="text-red-600 font-semibold hover:text-red-700 hover:underline transition-colors" href="/employee-signin">Go to Employee Sign In</a>
+        </p>
+        <p class="font-medium text-sm text-stone-500">
+          Executive login? <a class="text-red-600 font-semibold hover:text-red-700 hover:underline transition-colors" href="/signin">Go to User Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+<script>
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) {
+                icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+            }
+        });
+    }
+</script>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-red-50 mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full py-5 px-margin-desktop max-w-[1280px] mx-auto">
+  <p class="text-stone-500 text-sm">© 2026 CRMpro. Admin access is monitored and logged.</p>
+  <div class="flex flex-wrap justify-center gap-gutter mt-4 md:mt-0">
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/disclaimer">Disclaimer</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/faq">FAQ</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/about" target="_blank" rel="noopener noreferrer">About Us</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/contact" target="_blank" rel="noopener noreferrer">Contact Support</a>
+  </div>
+</div>
+</footer>
+
+<!-- Background Decorative Elements -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-40 overflow-hidden">
+  <div class="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] rounded-full bg-red-600/6 blur-[100px]"></div>
+  <div class="absolute bottom-[-10%] left-[-5%] w-[300px] h-[300px] rounded-full bg-red-600/6 blur-[80px]"></div>
+</div>
+
+<script>
+    // Micro-interaction for input focus
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            if (label) label.classList.add('text-red-600');
+        });
+        input.addEventListener('blur', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            if (label) label.classList.remove('text-red-600');
+        });
+    });
+</script>
+</body></html>

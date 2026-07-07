@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<script>
+  window.csrfToken = "{{ session.get('csrf_token', '') }}";
+</script>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Add Credits | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/admin/add-credits.css" rel="stylesheet"/>
+<script src="/static/js/admin/add-credits.js"></script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+<a class="active" href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main add-credits-main">
+<header class="add-credits-header">
+<div>
+<p class="add-credits-eyebrow">Credit Administration</p>
+<h1 id="credit-page-title">Add Credits</h1>
+<p id="credit-page-desc">Search a registered user, add/remove credits, record amount received, and save the transaction ID.</p>
+</div>
+<div class="add-credits-total">
+<span class="material-symbols-outlined mr-3">account_balance_wallet</span>
+<strong id="selected-balance">Select user</strong>
+<span>current balance</span>
+</div>
+</header>
+
+<div class="flex gap-2 mb-4" style="padding: 0 4px;">
+  <button id="tab-add-credits" class="credit-tab active" style="padding: 10px 24px; border-radius: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit;">
+    <span class="material-symbols-outlined" style="font-size: 18px;">add_card</span> Add Credits
+  </button>
+  <button id="tab-remove-credits" class="credit-tab" style="padding: 10px 24px; border-radius: 10px; border: 1px solid #e2e8f0; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit;">
+    <span class="material-symbols-outlined" style="font-size: 18px;">edit</span> Edit Credits
+  </button>
+</div>
+
+<section class="add-credits-layout">
+<article class="add-credits-panel user-panel" aria-labelledby="user-search-title">
+<div class="panel-heading">
+<div>
+<h2 id="user-search-title">Find User</h2>
+<p>Search by user name, company, or email.</p>
+</div>
+<span class="material-symbols-outlined mr-3">person_search</span>
+</div>
+
+<label class="user-search">
+<span class="material-symbols-outlined mr-3">search</span>
+<input id="admin-user-search" placeholder="Search user name" type="search">
+</label>
+
+<div class="user-list" id="admin-user-list">
+{% for user in users %}
+<button class="user-result" type="button" data-user-email="{{ user.email }}" data-user-name="{{ user.username }}" data-user-company="{{ user.company }}" data-user-balance="{{ user.credit_balance }}" data-search="{{ user.username }} {{ user.company }} {{ user.email }}">
+<span class="user-avatar">{{ user.username[:1] if user.username else "U" }}</span>
+<span>
+<strong>{{ user.username }}</strong>
+<small>{{ user.company }} | {{ user.email }}</small>
+</span>
+<em>{{ user.credit_balance }} credits</em>
+</button>
+{% else %}
+<div class="empty-users">
+<span class="material-symbols-outlined mr-3">person_off</span>
+<p>No registered users found.</p>
+</div>
+{% endfor %}
+</div>
+</article>
+
+<article class="add-credits-panel form-panel" aria-labelledby="credit-form-title">
+<div class="panel-heading">
+<div>
+<h2 id="credit-form-title">Credit Entry</h2>
+<p id="credit-form-desc">Only admins can submit a credit addition.</p>
+</div>
+<span class="material-symbols-outlined mr-3" id="credit-form-icon">add_card</span>
+</div>
+
+<div class="selected-user-card" id="selected-user-card">
+<span class="material-symbols-outlined mr-3">badge</span>
+<div>
+<strong id="selected-user-name">No user selected</strong>
+<p id="selected-user-meta">Choose a user from the list before adding credits.</p>
+</div>
+</div>
+
+<!-- Add Credits Form -->
+<form class="credit-entry-form" id="add-credits-form" style="display: grid;">
+<input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+<input id="selected-user-email" name="user_email" type="hidden">
+{% if agreement_id %}
+<input type="hidden" name="agreement_id" value="{{ agreement_id }}">
+{% endif %}
+<label>
+<span>Credits to Add</span>
+<input id="credits-input" min="1" name="credits" placeholder="100" required type="number">
+</label>
+<label>
+<span>Amount Received (Rs)</span>
+<input id="amount-received-input" min="1" name="amount_received" placeholder="10000" required step="0.01" type="number">
+</label>
+<label>
+<span>Transaction ID</span>
+<input id="transaction-id-input" name="transaction_id" placeholder="TXN-2026-0001" required type="text">
+</label>
+<label>
+<span>Credits Expiry (Months)</span>
+<select id="credits-validity-months" name="credits_validity_months" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:#111827;cursor:pointer;">
+  <option value="">— No expiry —</option>
+  <option value="1">1 Month</option>
+  <option value="2">2 Months</option>
+  <option value="3">3 Months</option>
+  <option value="6">6 Months</option>
+  <option value="12">12 Months (1 Year)</option>
+  <option value="24">24 Months (2 Years)</option>
+</select>
+</label>
+<button class="credit-submit" type="submit" id="add-credits-submit-btn" style="margin-top: 20px;">
+<span class="material-symbols-outlined mr-3">add_circle</span>
+Add Credits
+</button>
+</form>
+
+<!-- Remove Credits Form -->
+<form class="credit-entry-form" id="remove-credits-form" style="display: none;">
+<input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+<input id="remove-user-email" name="user_email" type="hidden">
+<label>
+<span>Credits to Remove</span>
+<input id="remove-credits-input" min="1" name="credits" placeholder="50" required type="number">
+</label>
+<label>
+<span>Reason for Removal</span>
+<input id="remove-reason-input" name="reason" placeholder="e.g. Refund, adjustment" required type="text">
+</label>
+<label>
+<span>Reference Note</span>
+<input id="remove-reference-input" name="reference_note" placeholder="REF-2026-0001" required type="text">
+</label>
+<button class="credit-submit" type="submit" id="remove-credits-submit-btn" style="margin-top: 20px;">
+<span class="material-symbols-outlined mr-3">check_circle</span>
+Submit
+</button>
+</form>
+</article>
+</section>
+
+<script>
+// Pre-fill email and credits from URL params
+document.addEventListener("DOMContentLoaded", function() {
+  setTimeout(() => {
+    const prefillEmail = "{{ prefill_email }}";
+    const prefillCredits = "{{ prefill_credits }}";
+    
+    if (prefillEmail) {
+      const userButton = document.querySelector(`[data-user-email="${prefillEmail}"]`);
+      if (userButton) {
+        userButton.click();
+      }
+    }
+    
+    if (prefillCredits) {
+      const input = document.getElementById('credits-input');
+      if (input) {
+        input.value = prefillCredits;
+      }
+    }
+  }, 100);
+});
+</script>
+
+<!-- ===== EXTEND CREDIT EXPIRY ===== -->
+<section class="add-credits-panel" style="margin-top:24px;padding:28px 32px;" aria-labelledby="extend-expiry-title">
+  <div class="panel-heading">
+    <div>
+      <h2 id="extend-expiry-title">Extend Credit Expiry</h2>
+      <p>Extend the expiry of existing credits for a selected user.</p>
+    </div>
+    <span class="material-symbols-outlined mr-3">event_upcoming</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;">
+    <!-- Left: user info + current expiry -->
+    <div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+        <label for="extend-user-search" style="font-size:13px;font-weight:600;color:#374151;">Search User</label>
+        <label for="extend-user-search" style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; height:44px;">
+          <span class="material-symbols-outlined" style="color: #6b7280; font-size: 20px; flex-shrink:0;">search</span>
+          <input id="extend-user-search" placeholder="Search user to extend" type="search" style="border: none; outline: none; width: 100%; height:100%; padding: 0; font-size: 14px; background: transparent;">
+        </label>
+      </div>
+      <div class="user-list custom-scrollbar" id="extend-user-list" style="max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;">
+        {% for user in users %}
+        <button class="extend-user-result" type="button" data-user-email="{{ user.email }}" data-search="{{ user.username }} {{ user.company }} {{ user.email }}" style="width: 100%; text-align: left; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s; display: block; border-left: 3px solid transparent;">
+          <div style="font-weight: 600; font-size: 14px; color: #1e293b;">{{ user.username }}</div>
+          <div style="font-size: 12px; color: #64748b;">{{ user.company }} | {{ user.email }}</div>
+        </button>
+        {% else %}
+        <div style="padding: 12px; text-align: center; color: #64748b; font-size: 13px;">No registered users found.</div>
+        {% endfor %}
+      </div>
+      <div id="extend-expiry-info" style="display:none;margin-top:14px;padding:14px 16px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;">
+        <p style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#1e40af;margin:0 0 4px;">Current Credit Expiry</p>
+        <p id="extend-current-expiry" style="font-size:20px;font-weight:800;color:#1d4ed8;margin:0;font-family:'Inter',sans-serif;">—</p>
+      </div>
+    </div>
+
+    <!-- Right: extend form -->
+    <form id="extend-expiry-form">
+      <input type="hidden" id="extend-user-email" name="user_email">
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+        <label for="extend-months" style="font-size:13px;font-weight:600;color:#374151;">Extend By (Months)</label>
+        <select id="extend-months" name="extend_months" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:#111827;cursor:pointer;">
+          <option value="">— Select months —</option>
+          <option value="1">1 Month</option>
+          <option value="2">2 Months</option>
+          <option value="3">3 Months</option>
+          <option value="6">6 Months</option>
+          <option value="12">12 Months (1 Year)</option>
+          <option value="24">24 Months (2 Years)</option>
+        </select>
+      </div>
+      <div id="extend-new-preview" style="display:none;margin-bottom:14px;padding:12px 16px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;">
+        <p style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#065f46;margin:0 0 4px;">New Expiry After Extension</p>
+        <p id="extend-new-expiry" style="font-size:18px;font-weight:800;color:#047857;margin:0;font-family:'Inter',sans-serif;">—</p>
+      </div>
+      <button type="submit" id="extend-submit-btn" class="credit-submit" style="background:#7c3aed;width:100%;justify-content:center;" disabled>
+        <span class="material-symbols-outlined mr-3">update</span>
+        Extend Expiry
+      </button>
+      <p id="extend-result-msg" style="display:none;margin-top:10px;font-size:13px;font-weight:600;text-align:center;border-radius:8px;padding:8px 12px;"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+(function () {
+  var extendEmailEl    = document.getElementById('extend-user-email');
+  var extendNameEl     = document.getElementById('extend-user-name');
+  var extendMetaEl     = document.getElementById('extend-user-meta');
+  var extendInfo       = document.getElementById('extend-expiry-info');
+  var extendCurExpiry  = document.getElementById('extend-current-expiry');
+  var extendMonthsSel  = document.getElementById('extend-months');
+  var extendNewPreview = document.getElementById('extend-new-preview');
+  var extendNewExpiry  = document.getElementById('extend-new-expiry');
+  var extendSubmitBtn  = document.getElementById('extend-submit-btn');
+  var extendResultMsg  = document.getElementById('extend-result-msg');
+  var extendForm       = document.getElementById('extend-expiry-form');
+  var currentExpiryStr = null;
+
+  function resetExtendForm() {
+    extendMonthsSel.value = '';
+    extendNewPreview.style.display = 'none';
+    extendSubmitBtn.disabled = true;
+    extendResultMsg.style.display = 'none';
+  }
+
+  function loadUserExpiry(email) {
+    fetch('/admin-credit-expiry/' + encodeURIComponent(email))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        currentExpiryStr = data.expiry || null;
+        extendCurExpiry.textContent = data.expiry || 'No expiry set';
+        extendInfo.style.display = 'block';
+      })
+      .catch(function () {
+        extendCurExpiry.textContent = 'Could not load';
+        extendInfo.style.display = 'block';
+      });
+  }
+
+  var extendSearch = document.getElementById('extend-user-search');
+  var extendList = document.getElementById('extend-user-list');
+  
+  if (extendSearch && extendList) {
+    extendSearch.addEventListener('input', function(e) {
+      var query = e.target.value.toLowerCase();
+      var items = extendList.querySelectorAll('.extend-user-result');
+      items.forEach(function(item) {
+        var text = (item.getAttribute('data-search') || '').toLowerCase();
+        item.style.display = text.indexOf(query) > -1 ? 'block' : 'none';
+      });
+    });
+
+    extendList.addEventListener('click', function(e) {
+      var btn = e.target.closest('.extend-user-result');
+      if (!btn) return;
+      var email = btn.getAttribute('data-user-email') || '';
+      
+      extendList.querySelectorAll('.extend-user-result').forEach(function(el) {
+        el.style.background = 'transparent';
+        el.style.borderLeftColor = 'transparent';
+      });
+      btn.style.background = '#eff6ff';
+      btn.style.borderLeftColor = '#3b82f6';
+
+      extendEmailEl.value = email;
+      resetExtendForm();
+      if (email) loadUserExpiry(email);
+    });
+  }
+
+  function addMonthsToDate(dateStr, months) {
+    var base = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+    var m = base.getMonth() + months;
+    base.setFullYear(base.getFullYear() + Math.floor(m / 12));
+    base.setMonth(((m % 12) + 12) % 12);
+    return base.toISOString().slice(0, 10);
+  }
+
+  extendMonthsSel.addEventListener('change', function () {
+    var months = parseInt(this.value) || 0;
+    if (months > 0 && extendEmailEl.value) {
+      var newExpiry = addMonthsToDate(currentExpiryStr, months);
+      extendNewExpiry.textContent = newExpiry;
+      extendNewPreview.style.display = 'block';
+      extendSubmitBtn.disabled = false;
+    } else {
+      extendNewPreview.style.display = 'none';
+      extendSubmitBtn.disabled = true;
+    }
+  });
+
+  extendForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email  = extendEmailEl.value;
+    var months = extendMonthsSel.value;
+    if (!email || !months) return;
+
+    extendSubmitBtn.disabled = true;
+    extendSubmitBtn.innerHTML = '<span class="material-symbols-outlined mr-3">progress_activity</span> Extending…';
+
+    fetch('/admin-extend-credit-expiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.csrfToken },
+      body: JSON.stringify({ user_email: email, extend_months: months })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      extendSubmitBtn.innerHTML = '<span class="material-symbols-outlined mr-3">update</span> Extend Expiry';
+      extendResultMsg.style.display = 'block';
+      if (data.ok) {
+        currentExpiryStr = data.new_expiry;
+        extendCurExpiry.textContent = data.new_expiry;
+        extendResultMsg.style.background = '#d1fae5';
+        extendResultMsg.style.color = '#065f46';
+        extendResultMsg.textContent = '✓ Expiry successfully extended to ' + data.new_expiry;
+        extendMonthsSel.value = '';
+        extendNewPreview.style.display = 'none';
+      } else {
+        extendResultMsg.style.background = '#fee2e2';
+        extendResultMsg.style.color = '#991b1b';
+        extendResultMsg.textContent = '✗ ' + (data.error || 'Failed to extend expiry.');
+        extendSubmitBtn.disabled = false;
+      }
+    })
+    .catch(function () {
+      extendSubmitBtn.innerHTML = '<span class="material-symbols-outlined mr-3">update</span> Extend Expiry';
+      extendResultMsg.style.display = 'block';
+      extendResultMsg.style.background = '#fee2e2';
+      extendResultMsg.style.color = '#991b1b';
+      extendResultMsg.textContent = '✗ Network error. Please try again.';
+      extendSubmitBtn.disabled = false;
+    });
+  });
+})();
+</script>
+
+<section class="add-credits-panel history-panel" aria-labelledby="credit-history-title">
+<div class="panel-heading">
+<div>
+<h2 id="credit-history-title">Recent Credit Additions</h2>
+<p>Saved transactions from the admin credit workflow.</p>
+</div>
+<span class="material-symbols-outlined mr-3">history</span>
+</div>
+
+<div class="credit-history-wrap">
+<table class="credit-history-table">
+<thead>
+<tr>
+<th>User</th>
+<th>Transaction time</th>
+<th>Credits Added</th>
+<th>Available Balance</th>
+<th>Amount Received</th>
+<th>Transaction ID</th>
+<th>Valid Till</th>
+</tr>
+</thead>
+<tbody id="credit-history-body">
+{% for item in recent_transactions %}
+<tr>
+<td><span>{{ item.username }}</span><span>{{ item.user_email }}</span></td>
+<td style="font-weight:400; color: #111827;">{{ item.created_at_display if item.created_at_display else "-" }}</td>
+<td>{{ item.credits_added }}</td>
+<td>{{ item.available_balance }}</td>
+<td>Rs {{ "%.2f"|format(item.amount_received) }}</td>
+<td class="transaction-id">{{ item.transaction_id }}</td>
+<td>{{ item.credits_valid_till if item.credits_valid_till else "Not set" }}</td>
+</tr>
+{% else %}
+<tr id="empty-credit-history">
+<td colspan="7">
+<div class="empty-history">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<p>No credit additions recorded yet.</p>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+
+<div class="add-credit-toast" id="add-credit-toast" role="status" aria-live="polite"></div>
+
+<style>
+.credit-tab {
+  background: #fff !important;
+  color: #64748b !important;
+  border-color: #e2e8f0 !important;
+}
+.credit-tab.active {
+  background: #0f172a !important;
+  color: #fff !important;
+  border-color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+}
+</style>
+
+<script>
+(function() {
+  var tabAdd = document.getElementById('tab-add-credits');
+  var tabRemove = document.getElementById('tab-remove-credits');
+  var addForm = document.getElementById('add-credits-form');
+  var removeForm = document.getElementById('remove-credits-form');
+  var pageTitle = document.getElementById('credit-page-title');
+  var pageDesc = document.getElementById('credit-page-desc');
+  var formTitle = document.getElementById('credit-form-title');
+  var formDesc = document.getElementById('credit-form-desc');
+  var formIcon = document.getElementById('credit-form-icon');
+
+  function setActiveTab(tab) {
+    [tabAdd, tabRemove].forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+  }
+
+  tabAdd.addEventListener('click', function() {
+    setActiveTab(tabAdd);
+    addForm.style.display = 'grid';
+    removeForm.style.display = 'none';
+    pageTitle.textContent = 'Add Credits';
+    pageDesc.textContent = 'Search a registered user, add credits, record amount received, and save the transaction ID.';
+    formTitle.textContent = 'Credit Entry';
+    formDesc.textContent = 'Only admins can submit a credit addition.';
+    formIcon.textContent = 'add_card';
+  });
+
+  tabRemove.addEventListener('click', function() {
+    setActiveTab(tabRemove);
+    addForm.style.display = 'none';
+    removeForm.style.display = 'grid';
+    pageTitle.textContent = 'Edit Credits';
+    pageDesc.textContent = 'Search a registered user, adjust their credits, record the reason, and save the reference note.';
+    formTitle.textContent = 'Edit Credit Entry';
+    formDesc.textContent = 'Only admins can edit credits on a user account.';
+    formIcon.textContent = 'edit';
+  });
+
+  // Remove credits form submission
+  var removeFormEl = document.getElementById('remove-credits-form');
+  removeFormEl.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var email = document.getElementById('selected-user-email').value;
+    if (!email) { alert('Please select a user first.'); return; }
+    document.getElementById('remove-user-email').value = email;
+
+    var credits = document.getElementById('remove-credits-input').value;
+    var reason = document.getElementById('remove-reason-input').value;
+    var ref = document.getElementById('remove-reference-input').value;
+
+    if (!credits || !reason || !ref) { alert('Please fill all fields.'); return; }
+
+    var btn = document.getElementById('remove-credits-submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined mr-3">progress_activity</span> Submitting...';
+
+    fetch('/admin-remove-credits-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.csrfToken || '' },
+      body: JSON.stringify({ user_email: email, credits: credits, reason: reason, reference_note: ref })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined mr-3">check_circle</span> Submit';
+      if (data.ok) {
+        alert(data.message);
+        removeFormEl.reset();
+        // Update balance display
+        var balanceEl = document.getElementById('selected-balance');
+        if (balanceEl && balanceEl.textContent !== 'Select user') {
+          var current = parseInt(balanceEl.textContent) || 0;
+          balanceEl.textContent = (current - parseInt(credits)).toString();
+        }
+        location.reload();
+      } else {
+        alert(data.error || 'Failed to remove credits.');
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined mr-3">check_circle</span> Submit';
+      alert('Network error occurred.');
+    });
+  });
+})();
+</script>
+</main>
+
+</body>
+</html>
+
+

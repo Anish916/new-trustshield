@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<script>window.csrfToken = "{{ session.get('csrf_token', '') }}";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Client Overview | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a class="active" href="/admin-client-overview">
+<span class="material-symbols-outlined mr-3">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a>
+<a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+
+<main class="admin-main flex flex-col bg-slate-50" style="margin:0 !important;padding:0;position:absolute;top:0;left:260px;right:0;bottom:0;overflow:hidden;"><div class="flex-shrink-0 px-6 pt-4 pb-3 border-b border-slate-200 bg-white">
+    <div class="flex flex-row items-center justify-between gap-4">
+      <div class="flex-shrink-0">
+        <h1 class="text-xl font-bold text-slate-900">Client Overview</h1>
+        <p class="text-xs text-slate-500">View dashboard, block/unblock, or delete client accounts.</p>
+      </div>
+      <div class="flex flex-col gap-0.5 min-w-[420px]">
+        <label for="client-select" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Select client</label>
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" style="font-size: 18px;">corporate_fare</span>
+            <select id="client-select"
+                    class="w-full appearance-none pl-9 pr-8 py-2 rounded-lg border border-slate-200 bg-white shadow-sm text-sm text-slate-900 focus:ring-2 focus:ring-red-500 focus:border-red-500 cursor-pointer">
+              {% if not users %}
+              <option value="">No clients found</option>
+              {% endif %}
+              {% for user in users %}
+              <option value="{{ user.email }}"{% if user.email == selected_email %} selected{% endif %} data-active="{{ user.is_active }}">{{ user.company or user.username or user.email }} - {{ user.username }} ({{ user.credit_balance }} credits){% if not user.is_active %} [BLOCKED]{% endif %}</option>
+              {% endfor %}
+            </select>
+            <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" style="font-size: 18px;">expand_more</span>
+          </div>
+          <button type="button" id="block-client-btn" class="p-2 bg-amber-50 text-amber-600 hover:bg-amber-100 hover:text-amber-700 rounded-lg border border-amber-100 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed" title="Block/Unblock Client" disabled>
+            <span class="material-symbols-outlined" style="font-size: 18px;">block</span>
+          </button>
+          <button type="button" id="delete-client-btn" class="p-2 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 rounded-lg border border-red-100 transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed" title="Delete Client" disabled>
+            <span class="material-symbols-outlined" style="font-size: 18px;">delete_forever</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded client Overview dashboard -->
+  <div class="flex-1 overflow-hidden bg-slate-100" style="min-height: 0;">
+    <div id="overview-empty" class="hidden w-full h-full flex flex-col items-center justify-center text-center text-slate-400">
+      <span class="material-symbols-outlined text-6xl text-slate-200">person_search</span>
+      <p class="mt-4">Select a client to view their Overview dashboard.</p>
+    </div>
+    <iframe id="overview-frame"
+            title="Client Overview dashboard"
+            class="border-0"
+            style="display: block; width: 100%; height: 100%;"
+            {% if selected_email %}src="/admin-client-overview-frame/{{ selected_email }}"{% endif %}></iframe>
+  </div>
+</main>
+
+<script>
+  window.csrfToken = "{{ session.get('csrf_token', '') }}";
+
+  (function () {
+    const select = document.getElementById('client-select');
+    const frame = document.getElementById('overview-frame');
+    const empty = document.getElementById('overview-empty');
+    const blockBtn = document.getElementById('block-client-btn');
+
+    function render(email) {
+      if (email) {
+        frame.style.display = 'block';
+        empty.style.display = 'none';
+        frame.src = '/admin-client-overview-frame/' + encodeURIComponent(email);
+        // Keep the URL in sync so the view is shareable / refresh-safe.
+        history.replaceState(null, '', '/admin-client-overview/' + encodeURIComponent(email));
+      } else {
+        frame.removeAttribute('src');
+        frame.style.display = 'none';
+        empty.style.display = 'flex';
+      }
+      updateBlockBtn();
+    }
+
+    function updateBlockBtn() {
+      var sel = select.options[select.selectedIndex];
+      if (sel && sel.value) {
+        var isActive = sel.getAttribute('data-active') !== 'false';
+        blockBtn.innerHTML = '<span class="material-symbols-outlined">' + (isActive ? 'block' : 'check_circle') + '</span>';
+        blockBtn.title = isActive ? 'Block Client' : 'Unblock Client';
+        blockBtn.className = 'p-2.5 rounded-xl border transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ' + (isActive ? 'bg-amber-50 text-amber-600 hover:bg-amber-100 hover:text-amber-700 border-amber-100' : 'bg-green-50 text-green-600 hover:bg-green-100 hover:text-green-700 border-green-100');
+      }
+    }
+    
+    const deleteBtn = document.getElementById('delete-client-btn');
+    if (deleteBtn && select) {
+      function updateButtons() {
+        var disabled = !select.value;
+        deleteBtn.disabled = disabled;
+        blockBtn.disabled = disabled;
+      }
+      select.addEventListener('change', updateButtons);
+      updateButtons();
+
+      deleteBtn.addEventListener('click', function() {
+        if (!select.value) return;
+        if (confirm('Are you sure you want to completely delete this client and archive their requests? This action cannot be undone.')) {
+          fetch('/admin-delete-client', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': window.csrfToken || ''
+            },
+            body: JSON.stringify({ email: select.value })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.ok) {
+              window.location.href = '/admin-client-overview';
+            } else {
+              alert(data.error || 'Failed to delete client');
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            alert('An error occurred.');
+          });
+        }
+      });
+    }
+
+    // Block/Unblock toggle
+    if (blockBtn && select) {
+      blockBtn.addEventListener('click', function() {
+        var email = select.value;
+        if (!email) return;
+        fetch('/admin-toggle-block-client', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': window.csrfToken || ''
+          },
+          body: JSON.stringify({ email: email })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.ok) {
+            alert(data.message);
+          } else {
+            alert(data.error || 'Failed to toggle block status.');
+          }
+        })
+        .catch(function(err) {
+          console.error(err);
+          alert('Network error occurred.');
+        });
+      });
+    }
+
+    if (select) {
+      select.addEventListener('change', function () {
+        render(this.value);
+      });
+      // Show empty state if no client is selected on load.
+      if (!select.value) {
+        render('');
+      }
+    }
+  })();
+</script>
+
+</body>
+</html>

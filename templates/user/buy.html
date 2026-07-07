@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+<script src="/static/js/page-loader.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8">
+
+  <meta content="width=device-width, initial-scale=1.0"
+        name="viewport">
+
+  <title>Credit Exchange | CRMpro</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+  <link rel="stylesheet"
+        href="/static/css/request.css?v=20260619-darknavbar-v2">
+
+  <link rel="stylesheet"
+        href="/static/css/buy.css">
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface-lowest': '#FFFFFF',
+            'border-subtle': '#E2E2E5',
+            'surface-container-low': '#f3f4f5',
+            'on-primary': '#ffffff',
+            'vibrant-red': '#FF3131',
+            'background': '#f8f9fa',
+            'primary': '#000000',
+            'secondary': '#5d5e61',
+            'surface-variant': '#e1e3e4',
+            'success-green': '#16A34A',
+            'secondary-container': '#e0dfe3',
+            'tertiary-container': '#1a1c1d',
+            'secondary-fixed-dim': '#c6c6c9'
+          },
+          borderRadius: {
+            DEFAULT: '0.125rem',
+            lg: '0.25rem',
+            xl: '0.5rem',
+            '2xl': '1rem',
+            '3xl': '1.5rem',
+            full: '0.75rem'
+          },
+          spacing: {
+            gutter: '24px',
+            'stack-md': '12px',
+            'margin-desktop': '40px',
+            'margin-mobile': '16px',
+            'stack-sm': '4px',
+            'container-max': '1280px',
+            'stack-lg': '24px'
+          },
+          fontFamily: {
+            'title-lg': ['Inter', 'sans-serif'],
+            'headline-md': ['Inter', 'sans-serif'],
+            'body-md': ['Inter', 'sans-serif'],
+            'display-lg': ['Inter', 'sans-serif'],
+            'label-lg': ['Inter', 'sans-serif'],
+            'label-sm': ['Inter', 'sans-serif'],
+            'headline-lg': ['Inter', 'sans-serif'],
+            'body-lg': ['Inter', 'sans-serif']
+          },
+          fontSize: {
+            'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+            'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.05em', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '40px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '500' }]
+          }
+        }
+      }
+    };
+  </script>
+
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+
+  <div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+
+  <main class="buy-container">
+
+    <div class="max-w-container-max mx-auto">
+
+      <section class="mb-10">
+
+        
+  <div class="premium-header shadow-md relative overflow-hidden text-white" style="margin-bottom: 0px;">
+  
+  <div class="relative z-10">
+    <h3 class="text-headline-lg font-headline-lg flex items-center gap-3">
+  
+      Credit Purchase Estimator
+    </h3>
+    <p class="text-body-lg font-body-lg text-gray-200 mt-1 max-w-xl">
+      Enter the number of credits you want to buy and review the total payable amount.
+    </p>
+  </div>
+
+  </div>
+</div>
+        <div class="bg-surface-lowest border border-border-subtle rounded-2xl shadow-md bento-card overflow-hidden" style="margin-top: -16px; position: relative; z-index: 0;">
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <div class="lg:col-span-7 p-8 md:p-10 border-b lg:border-b-0 lg:border-r border-border-subtle">
+
+
+
+              <div class="group relative mb-5">
+
+                <label class="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-3 block font-bold">
+                  Credits to Buy
+                </label>
+
+                <div class="relative">
+
+                  <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary text-[28px]">
+                    payments
+                  </span>
+
+                  <input class="w-full bg-surface-lowest border-2 border-border-subtle rounded-xl py-5 pl-14 pr-24 text-headline-lg font-headline-lg text-primary focus:border-vibrant-red focus:ring-0 outline-none transition-all group-hover:border-secondary-fixed-dim"
+                         id="credit-input"
+                         type="number"
+                         min="1"
+                         step="1"
+                         value="1">
+            
+                  <span class="absolute right-4 top-1/2 -translate-y-1/2 text-label-lg font-label-lg text-secondary uppercase tracking-widest font-bold">
+                    Credits
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8"
+                   aria-label="Quick amount options">
+
+               <button class="quick-amount border border-vibrant-red text-vibrant-red bg-surface-lowest py-3 rounded-lg text-label-lg font-label-lg font-bold shadow-sm transition-all"
+                   type="button"
+                   data-credits="1">
+                   1 Credit
+                  </button>
+
+                <button class="quick-amount border border-border-subtle bg-surface-lowest text-primary py-3 rounded-lg text-label-lg font-label-lg font-bold hover:border-vibrant-red hover:text-vibrant-red transition-all"
+                        type="button"
+                        data-credits="5">
+                  5 Credits
+                </button>
+
+                <button class="quick-amount border border-border-subtle bg-surface-lowest text-primary py-3 rounded-lg text-label-lg font-label-lg font-bold hover:border-vibrant-red hover:text-vibrant-red transition-all"
+                        type="button"
+                        data-credits="10">
+                  10 Credits
+                </button>
+
+                <button class="quick-amount border border-border-subtle bg-surface-lowest text-primary py-3 rounded-lg text-label-lg font-label-lg font-bold hover:border-vibrant-red hover:text-vibrant-red transition-all"
+                        type="button"
+                        data-credits="25">
+                  25 Credits
+                </button>
+
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div class="bg-surface-lowest border border-border-subtle rounded-xl p-5 shadow-sm" style="background:#F3F4F5;">
+                  <p class="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 font-bold">
+                    Credit Quantity
+                  </p>
+                  <p id="credit-output"
+                     class="text-headline-md font-headline-md text-primary mt-3">
+                    1
+                  </p>
+                  <p class="text-body-md font-body-md text-secondary mt-3">
+                  Credits
+                </p>
+                </div>
+
+                <div class="bg-surface-lowest border border-border-subtle rounded-xl p-5 shadow-sm" style="background:#F3F4F5;">
+                  <p class="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 font-bold">
+                    Price per Credit
+                  </p>
+                  <p class="text-headline-md font-headline-md text-primary mt-3">
+                    Rs 10,000
+                  </p>
+                  <p class="text-body-md font-body-md text-secondary mt-3">
+                  Per Credit
+                  </p>
+                </div>
+
+                <div class="bg-gradient-to-r from-red-800 to-red-500 text-white rounded-xl p-5 md:col-span-2 shadow-md mt-7">
+                  <p class="text-label-sm font-label-sm text-on-primary/70 uppercase tracking-widest mb-2 font-bold">
+                    Total Payable
+                  </p>
+                  <div class="flex items-end gap-2">
+                    <p id="total-output"
+                       class="text-headline-lg font-headline-lg text-on-primary">
+                      Rs 10,000
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <aside class="lg:col-span-5 bg-surface-container-low p-8 md:p-10">
+
+              <div class="flex items-center justify-between mb-8">
+
+                <div>
+                  <p class="text-label-sm font-label-sm text-secondary uppercase tracking-widest font-bold">
+                    Purchase Summary
+                  </p>
+                  <h2 class="text-headline-md font-headline-md text-primary mt-2">
+                    Credit Purchase
+                  </h2>
+                </div>
+
+                <span class="material-symbols-outlined text-vibrant-red text-[32px]">
+                  receipt_long
+                </span>
+
+              </div>
+
+              <div class="space-y-4">
+
+                <div class="flex items-center justify-between gap-4 border-b border-border-subtle pb-4">
+                  <span class="text-body-md font-body-md text-secondary">Current Rate</span>
+                  <span class="text-body-md font-body-md text-primary font-bold">1 Credit = Rs 10,000</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 border-b border-border-subtle pb-4">
+                  <span class="text-body-md font-body-md text-secondary">Credits to Buy</span>
+                  <span id="checkout-credit-output"
+                        class="text-body-md font-body-md text-primary font-bold">
+                    1 Credit
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 border-b border-border-subtle pb-4" >
+                  <span class="text-body-md font-body-md text-secondary">Total Payable</span>
+                  <span id="subtotal-output"
+                        class="text-body-md font-body-md text-primary font-bold">
+                    Rs 10,000
+                  </span>
+                </div>
+
+              </div>
+
+              <div class="mt-8 bg-surface-lowest border border-border-subtle rounded-xl p-5">
+
+                <p class="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 font-bold flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                  Projected Balance
+                </p>
+
+                <div class="flex items-end gap-2">
+                  <span id="projected-balance-output"
+                        class="text-headline-lg font-headline-lg text-primary">
+                    1
+                  </span>
+                  <span class="text-label-sm font-label-sm text-vibrant-red uppercase tracking-widest font-bold mb-1">
+                    Credits
+                  </span>
+                </div>
+
+                <p class="text-body-md font-body-md text-secondary mt-3">
+                  Current balance: 0 credits
+                </p>
+
+              </div>
+
+              <button id="buy-credits-button"
+                      class="w-full mt-8 bg-gradient-to-r from-red-800 to-red-500  text-on-primary py-4 rounded-xl text-label-lg font-label-lg uppercase tracking-widest font-bold hover:bg-red-600 active:scale-95 transition-all shadow-md vibrant-glow">
+                Pay with Razorpay
+              </button>
+
+              <div id="payment-status"
+                   class="hidden mt-4 border border-border-subtle bg-surface-lowest rounded-xl p-4 text-body-md font-body-md text-secondary"
+                   role="status"
+                   aria-live="polite">
+              </div>
+
+            </aside>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="/static/js/buy.js"></script>
+
+<footer style="padding: 24px; text-align: center; margin-top: 40px; border-top: 1px solid #edf1f7; display: flex; justify-content: center; align-items: center; gap: 20px;">
+  <span style="color: #94a3b8; font-size: 13px;">© 2026 CRMpro. All rights reserved.</span>
+  <a href="/disclaimer" style="color: #94a3b8; text-decoration: none; font-weight: 400; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.color='#64748b'; this.style.textDecoration='underline'" onmouseout="this.style.color='#94a3b8'; this.style.textDecoration='none'">Disclaimer</a>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Proposals Dashboard | CRMPro Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #fafaf9; /* stone-50 */
+      color: #1c1917; /* stone-900 */
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Animations */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fade-in 0.3s ease-out both;
+    }
+    
+    /* Custom Scrollbar for dense tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #fafaf9; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
+    /* Table styles */
+    th.sortable:hover { color: #1c1917; cursor: pointer; }
+    tr.prop-row:hover td { background-color: #f5f5f4; }
+    
+    /* Custom Inputs */
+    input[type="text"], select, input[type="number"], input[type="email"] {
+      background-color: #ffffff;
+      border: 1px solid #d6d3d1;
+      color: #1c1917;
+    }
+    input[type="text"]:focus, select:focus, input[type="number"]:focus, input[type="email"]:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex antialiased">
+<div class="flex h-full w-full">
+
+  <!-- SideNavBar -->
+  <aside class="admin-navbar hidden md:flex no-print">
+    <div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+    <div class="admin-nav-left">
+      <nav class="admin-nav-links">
+        <a href="/admin-dashboard"><span class="material-symbols-outlined" data-icon="dashboard">dashboard</span><span>Overview</span></a>
+        <a href="/admin-requests"><span class="material-symbols-outlined" data-icon="message">message</span><span>Requests Received</span></a>
+        <a href="/admin-incoming-records"><span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span><span>Incoming Records</span></a>
+        <a href="/admin-companies"><span class="material-symbols-outlined" data-icon="corporate_fare">corporate_fare</span><span>Search</span></a>
+        <a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log"><span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span><span>Credit log</span></a>
+        <a href="/admin-add-credits"><span class="material-symbols-outlined" data-icon="add_card">add_card</span><span>Add credits</span></a>
+        <a href="/admin-add-employee"><span class="material-symbols-outlined" data-icon="person_add">person_add</span><span>Employee</span></a>
+        <a href="/admin-agreements"><span class="material-symbols-outlined" data-icon="description">description</span><span>Agreements</span></a>        <a href="/admin-audit-log"><span class="material-symbols-outlined" data-icon="history">history</span><span>Audit Log</span></a>
+        <a href="/logout"><span class="material-symbols-outlined" data-icon="logout">logout</span><span>Logout</span></a>
+      </nav>
+    </div>
+    <div class="admin-bottom-section"><div class="admin-badge"><span class="material-symbols-outlined mr-3">admin_panel_settings</span><span>Admin Console</span></div></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main flex-1 flex flex-col h-full bg-stone-50 overflow-hidden relative">
+    
+    <!-- Top Header -->
+    <header class="px-6 lg:px-8 py-5 border-b border-stone-200 bg-white flex-shrink-0 z-10 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+          <span class="material-symbols-outlined" style="font-size:20px">request_quote</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-stone-900 tracking-tight">Proposals</h1>
+          <p class="text-xs text-stone-500">Manage commercial proposals and pricing estimates</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="document.getElementById('newProposalModal').classList.remove('hidden')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold tracking-wide transition-colors flex items-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined" style="font-size:16px">add</span> Create Proposal
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
+      
+      <!-- KPI Metrics -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade" style="animation-delay: 0.05s;">
+        <div class="bg-white border border-stone-200 shadow-sm rounded-lg p-4 flex flex-col justify-between border-l-2 border-l-stone-400">
+          <div class="text-[10px] uppercase font-bold tracking-widest text-stone-500 mb-1">Drafts</div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-mono text-stone-900">{{ kpis.draft }}</span>
+          </div>
+        </div>
+        
+        <div class="bg-white border border-stone-200 shadow-sm rounded-lg p-4 flex flex-col justify-between border-l-2 border-l-amber-500">
+          <div class="text-[10px] uppercase font-bold tracking-widest text-amber-600 mb-1">Sent</div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-mono text-stone-900">{{ kpis.sent }}</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-stone-200 shadow-sm rounded-lg p-4 flex flex-col justify-between border-l-2 border-l-emerald-500">
+          <div class="text-[10px] uppercase font-bold tracking-widest text-emerald-600 mb-1">Accepted</div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-mono text-stone-900">{{ kpis.accepted }}</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-stone-200 shadow-sm rounded-lg p-4 flex flex-col justify-between border-l-2 border-l-rose-500">
+          <div class="text-[10px] uppercase font-bold tracking-widest text-rose-600 mb-1">Expired</div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-mono text-stone-900">{{ kpis.expired }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table Area -->
+      <div class="bg-white border border-stone-200 rounded-lg flex flex-col animate-fade shadow-sm" style="animation-delay: 0.1s; height: calc(100vh - 280px);">
+        
+        <!-- Toolbar -->
+        <div class="px-5 py-3 border-b border-stone-200 flex flex-col sm:flex-row justify-between items-center gap-4 bg-stone-50 rounded-t-lg">
+          
+          <!-- Filter Tabs -->
+          <div class="flex items-center gap-1 bg-stone-100 p-1 rounded border border-stone-200">
+            <button class="status-tab active px-3 py-1 text-xs font-semibold rounded text-stone-700 bg-white shadow-sm transition-colors" data-status="all">All</button>
+            <button class="status-tab px-3 py-1 text-xs font-semibold rounded text-stone-500 hover:text-stone-700 transition-colors" data-status="Draft">Draft</button>
+            <button class="status-tab px-3 py-1 text-xs font-semibold rounded text-stone-500 hover:text-stone-700 transition-colors" data-status="Sent">Sent</button>
+            <button class="status-tab px-3 py-1 text-xs font-semibold rounded text-stone-500 hover:text-stone-700 transition-colors" data-status="Accepted">Accepted</button>
+          </div>
+
+          <!-- Search -->
+          <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400" style="font-size:16px">search</span>
+            <input type="text" id="proposalSearch" class="w-full bg-white border border-stone-300 text-stone-900 text-xs rounded pl-8 pr-3 py-1.5 focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all placeholder:text-stone-400" placeholder="Filter by Customer or ID..."/>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="flex-1 overflow-auto">
+          <table class="w-full text-left text-sm whitespace-nowrap" id="proposalsTable">
+            <thead class="bg-stone-50 sticky top-0 z-10 text-[11px] font-bold text-stone-500 uppercase tracking-wider border-b border-stone-200">
+              <tr>
+                <th class="px-5 py-3 sortable group" data-sort="id">
+                  <div class="flex items-center gap-1">Proposal ID <span class="material-symbols-outlined text-[14px] opacity-0 group-hover:opacity-100">arrow_drop_down</span></div>
+                </th>
+                <th class="px-5 py-3 sortable group" data-sort="customer">
+                  <div class="flex items-center gap-1">Customer <span class="material-symbols-outlined text-[14px] opacity-0 group-hover:opacity-100">arrow_drop_down</span></div>
+                </th>
+                <th class="px-5 py-3 text-right">Amount</th>
+                <th class="px-5 py-3 sortable group" data-sort="date">
+                  <div class="flex items-center gap-1">Date Created <span class="material-symbols-outlined text-[14px] opacity-0 group-hover:opacity-100">arrow_drop_down</span></div>
+                </th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-stone-700">
+              {% for pid, prop in proposals.items() %}
+              <tr class="prop-row transition-colors" 
+                  data-customer="{{ prop.customer_name|lower }}" 
+                  data-email="{{ prop.customer_email|lower }}"
+                  data-id="{{ prop.proposal_id|lower }}" 
+                  data-status="{{ prop.status }}"
+                  data-date="{{ prop.created_at }}">
+                
+                <!-- ID -->
+                <td class="px-5 py-3 font-mono text-xs">
+                  <a href="/admin-proposal/{{ prop.proposal_id }}" class="text-stone-700 hover:text-red-600 font-semibold transition-colors group flex items-center gap-2">
+                    {{ prop.proposal_id }}
+                    <span class="material-symbols-outlined text-[14px] text-stone-400 group-hover:text-red-600 transition-colors">open_in_new</span>
+                  </a>
+                </td>
+                
+                <!-- Customer -->
+                <td class="px-5 py-3">
+                  <div class="flex flex-col">
+                    <span class="font-bold text-stone-900">{{ prop.customer_name }}</span>
+                    <span class="text-[11px] text-stone-500">{{ prop.customer_email }}</span>
+                  </div>
+                </td>
+                
+                <!-- Amount -->
+                <td class="px-5 py-3 text-right">
+                  <div class="flex flex-col items-end">
+                    <span class="font-bold text-emerald-600">₹{{ "{:,.2f}".format(prop.total) }}</span>
+                    <span class="text-[11px] text-stone-500 font-medium">{{ prop.package_name }}</span>
+                  </div>
+                </td>
+                
+                <!-- Date -->
+                <td class="px-5 py-3 text-xs text-stone-500 font-mono">
+                  {{ prop.created_at[:10] }}
+                </td>
+                
+                <!-- Status -->
+                <td class="px-5 py-3">
+                  {% if prop.status == 'Accepted' %}
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Accepted</span>
+                  {% elif prop.status == 'Sent' %}
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Sent</span>
+                  {% elif prop.status == 'Expired' %}
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Expired</span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-600 border border-stone-200"><span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span> Draft</span>
+                  {% endif %}
+                </td>
+                
+                <!-- Actions -->
+                <td class="px-5 py-3 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <a href="/admin-proposal-download/{{ prop.proposal_id }}" target="_blank" title="Download Text" class="p-1 text-stone-400 hover:text-stone-600 transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">download</span>
+                    </a>
+                    {% if prop.status == 'Draft' %}
+                    <form action="/admin-proposal-action/{{ prop.proposal_id }}" method="POST" class="inline">
+                        <input type="hidden" name="action_status" value="Sent">
+                        <button type="submit" title="Mark as Sent" class="p-1 text-stone-400 hover:text-red-600 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">send</span>
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="/admin-proposal/{{ prop.proposal_id }}" class="px-3 py-1 bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 rounded text-xs font-semibold transition-colors ml-1 shadow-sm">
+                      Preview
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="px-5 py-12 text-center text-stone-400">
+                  <span class="material-symbols-outlined text-4xl mb-2 opacity-50">request_quote</span>
+                  <p class="text-sm">No proposals found in the system.</p>
+                </td>
+              </tr>
+              {% endfor %}
+              
+              <!-- Empty State for Search -->
+              <tr id="noResultsRow" class="hidden">
+                <td colspan="6" class="px-5 py-12 text-center text-stone-400">
+                  <span class="material-symbols-outlined text-4xl mb-2 opacity-50">search_off</span>
+                  <p class="text-sm">No proposals match your filters.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Footer -->
+        <div class="px-5 py-2.5 bg-stone-50 border-t border-stone-200 rounded-b-lg flex items-center justify-between">
+          <span class="text-[11px] text-stone-500 font-mono font-medium">Showing <span id="visibleCount">{{ proposals|length }}</span> rows</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: New Proposal -->
+<div id="newProposalModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 rounded-lg shadow-xl w-full max-w-lg overflow-hidden animate-fade">
+        <div class="px-6 py-4 border-b border-stone-200 flex justify-between items-center bg-stone-50">
+            <h3 class="text-lg font-bold text-stone-900">Create Proposal</h3>
+            <button onclick="document.getElementById('newProposalModal').classList.add('hidden')" class="text-stone-400 hover:text-stone-600">
+                <span class="material-symbols-outlined mr-3">close</span>
+            </button>
+        </div>
+        <form action="/admin-proposal-save" method="POST" class="p-6 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Customer Name</label>
+                    <input type="text" name="customer_name" required class="w-full text-sm rounded px-3 py-2" placeholder="Acme Corp">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Customer Email</label>
+                    <input type="email" name="customer_email" required class="w-full text-sm rounded px-3 py-2" placeholder="admin@acme.com">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Package Name</label>
+                    <input type="text" name="package_name" required class="w-full text-sm rounded px-3 py-2" value="Silver Starter">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Reports Count</label>
+                    <input type="number" name="reports_count" required class="w-full text-sm rounded px-3 py-2" value="10">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Base Amount (₹)</label>
+                    <input type="number" name="amount" required class="w-full text-sm rounded px-3 py-2" value="5000">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Validity</label>
+                    <input type="text" name="validity" required class="w-full text-sm rounded px-3 py-2" value="30 Days">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-stone-500 mb-1">Terms</label>
+                    <input type="text" name="terms" required class="w-full text-sm rounded px-3 py-2" value="Standard Terms & Conditions Apply">
+                </div>
+            </div>
+            <div class="pt-4 border-t border-stone-200 flex justify-end gap-3 mt-4">
+                <button type="button" onclick="document.getElementById('newProposalModal').classList.add('hidden')" class="px-4 py-2 text-sm text-stone-500 hover:text-stone-700 font-medium transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-sm font-semibold transition-colors shadow-sm">Generate Draft</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+  const searchInput = document.getElementById('proposalSearch');
+  const statusTabs = document.querySelectorAll('.status-tab');
+  const rows = Array.from(document.querySelectorAll('.prop-row'));
+  const noResults = document.getElementById('noResultsRow');
+  const visibleCount = document.getElementById('visibleCount');
+  
+  let currentStatus = 'all';
+
+  function filterTable() {
+    const query = searchInput.value.toLowerCase();
+    let visible = 0;
+    
+    rows.forEach(row => {
+      const customer = row.getAttribute('data-customer') || '';
+      const email = row.getAttribute('data-email') || '';
+      const id = row.getAttribute('data-id') || '';
+      const status = row.getAttribute('data-status') || '';
+      
+      const matchSearch = customer.includes(query) || id.includes(query) || email.includes(query);
+      const matchStatus = currentStatus === 'all' || status === currentStatus;
+      
+      const show = matchSearch && matchStatus;
+      row.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    
+    noResults.classList.toggle('hidden', visible > 0);
+    visibleCount.textContent = visible;
+  }
+
+  searchInput.addEventListener('input', filterTable);
+
+  statusTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      statusTabs.forEach(t => {
+        t.classList.remove('bg-white', 'text-stone-700', 'active', 'shadow-sm');
+        t.classList.add('text-stone-500');
+      });
+      tab.classList.remove('text-stone-500');
+      tab.classList.add('bg-white', 'text-stone-700', 'active', 'shadow-sm');
+      currentStatus = tab.getAttribute('data-status');
+      filterTable();
+    });
+  });
+
+  // Basic sorting
+  const headers = document.querySelectorAll('th.sortable');
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const sortKey = header.getAttribute('data-sort');
+      const tbody = document.querySelector('tbody');
+      
+      const sortedRows = rows.sort((a, b) => {
+        let valA, valB;
+        if (sortKey === 'id') {
+          valA = a.getAttribute('data-id');
+          valB = b.getAttribute('data-id');
+        } else if (sortKey === 'customer') {
+          valA = a.getAttribute('data-customer');
+          valB = b.getAttribute('data-customer');
+        } else if (sortKey === 'date') {
+          valA = a.getAttribute('data-date');
+          valB = b.getAttribute('data-date');
+        }
+        return valA.localeCompare(valB);
+      });
+      
+      if (header.classList.contains('asc')) {
+        sortedRows.reverse();
+        header.classList.remove('asc');
+        header.classList.add('desc');
+      } else {
+        header.classList.remove('desc');
+        header.classList.add('asc');
+      }
+      
+      sortedRows.forEach(row => tbody.appendChild(row));
+      if(noResults) tbody.appendChild(noResults); // keep it at bottom
+    });
+  });
+</script>
+
+</body>
+</html>

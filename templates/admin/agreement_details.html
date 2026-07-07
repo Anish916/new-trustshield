@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Agreement Details – {{ agr.agreement_id }} | CRMPro Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+  <link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+  <style>
+    @keyframes fade-in-up { 0%{opacity:0;transform:translateY(12px)} 100%{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fade-in-up 0.4s ease-out both; }
+    .sig-line { border-bottom: 2px solid #1c1917; display: inline-block; min-width: 200px; }
+    .checklist-label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #e7e5e4; cursor: pointer; transition: all .15s; }
+    .checklist-label:hover { border-color: #dc2626; background: #fef2f2; }
+    input[type=checkbox]:checked ~ .checklist-label,
+    .checklist-cb:checked ~ label { border-color: #dc2626; background: #fef2f2; }
+    .timeline-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid white; flex-shrink: 0; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+    /* Keep document text/rows from being sliced across a PDF page boundary */
+    #adminDocPage p,
+    #adminDocPage li,
+    #adminDocPage h1,
+    #adminDocPage h2,
+    #adminDocPage h3,
+    #adminDocPage h4,
+    #adminDocPage tr,
+    #adminDocPage table {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    /* Visible, styled scrollbar so the "View Document" popup is clearly navigable */
+    #agrDocScrollArea { scrollbar-width: thin; scrollbar-color: #dc2626 #e5e7eb; }
+    #agrDocScrollArea::-webkit-scrollbar { width: 10px; }
+    #agrDocScrollArea::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 8px; }
+    #agrDocScrollArea::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 8px; }
+    #agrDocScrollArea::-webkit-scrollbar-thumb:hover { background: #b91c1c; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 h-screen overflow-hidden flex antialiased" style="font-family:'Inter',sans-serif;">
+<div class="flex h-full w-full">
+
+  <!-- SideNavBar -->
+  <aside class="admin-navbar hidden md:flex no-print">
+    <div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+    <div class="admin-nav-left">
+      <nav class="admin-nav-links">
+        <a href="/admin-dashboard"><span class="material-symbols-outlined" data-icon="dashboard">dashboard</span><span>Overview</span></a>
+        <a href="/admin-requests"><span class="material-symbols-outlined" data-icon="message">message</span><span>Requests Received</span></a>
+        <a href="/admin-incoming-records"><span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span><span>Incoming Records</span></a>
+        <a href="/admin-companies"><span class="material-symbols-outlined" data-icon="corporate_fare">corporate_fare</span><span>Search</span></a>
+        <a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log"><span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span><span>Credit log</span></a>
+        <a href="/admin-add-credits"><span class="material-symbols-outlined" data-icon="add_card">add_card</span><span>Add credits</span></a>
+        <a href="/admin-add-employee"><span class="material-symbols-outlined" data-icon="person_add">person_add</span><span>Employee</span></a>
+        <a class="active" href="/admin-agreements"><span class="material-symbols-outlined" data-icon="description">description</span><span>Agreements</span></a>        <a href="/admin-audit-log"><span class="material-symbols-outlined" data-icon="history">history</span><span>Audit Log</span></a>
+        <a href="/logout"><span class="material-symbols-outlined" data-icon="logout">logout</span><span>Logout</span></a>
+      </nav>
+    </div>
+    <div class="admin-bottom-section"><div class="admin-badge"><span class="material-symbols-outlined mr-3">admin_panel_settings</span><span>Admin Console</span></div></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main flex-1 flex flex-col h-full bg-stone-50 overflow-hidden relative">
+    
+    <!-- Top Header -->
+    <header class="px-6 lg:px-8 py-5 border-b border-stone-200 bg-white flex-shrink-0 z-10 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+          <span class="material-symbols-outlined" style="font-size:20px">description</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 text-xs text-stone-400 mb-0.5">
+            <a href="/admin-agreements" class="hover:text-red-600 transition-colors font-medium">Agreements</a>
+            <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span>
+            <span class="text-stone-600 font-semibold">{{ agreement.agreement_number }}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <h1 class="text-xl font-bold text-stone-900 tracking-tight">{{ agreement.company_name }}</h1>
+            {% if agreement.status == 'Approved' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Approved</span>
+            {% elif agreement.status in ['Pending Review', 'Pending Verification'] %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>{{ agreement.status }}</span>
+            {% elif agreement.status == 'Rejected' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Rejected</span>
+            {% elif agreement.status == 'Needs Changes' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Needs Changes</span>
+            {% elif agreement.status == 'Under Review' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Under Review</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 no-print">
+        {% if agr.credits and agr.credits > 0 %}
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded text-xs font-bold">
+            <span class="material-symbols-outlined text-emerald-500" style="font-size:16px;font-variation-settings:'FILL' 1">check_circle</span>
+            {{ "{:,}".format(agr.credits) }} Credits Allocated
+          </span>
+          {% if agr.status == 'Approved' %}
+          <a href="/admin-credit-allocation/{{ agreement.id }}" class="px-3 py-2 border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-amber-700 rounded text-xs font-semibold transition-colors flex items-center gap-1.5">
+            <span class="material-symbols-outlined" style="font-size:14px">add_card</span> Allocate More
+          </a>
+          {% else %}
+          <button type="button" disabled title="Complete the verification checklist and approve this agreement first" class="px-3 py-2 border border-stone-200 bg-stone-100 text-stone-400 rounded text-xs font-semibold flex items-center gap-1.5 cursor-not-allowed">
+            <span class="material-symbols-outlined" style="font-size:14px">lock</span> Allocate More
+          </button>
+          {% endif %}
+        </div>
+        {% elif agr.status == 'Approved' %}
+        <a href="/admin-credit-allocation/{{ agreement.id }}" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold tracking-wide transition-colors flex items-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined" style="font-size:16px">toll</span> Allocate Credits
+        </a>
+        {% else %}
+        <button type="button" disabled title="Complete the verification checklist and approve this agreement first" class="px-4 py-2 bg-stone-100 border border-stone-200 text-stone-400 rounded text-xs font-semibold tracking-wide flex items-center gap-2 cursor-not-allowed">
+          <span class="material-symbols-outlined" style="font-size:16px">lock</span> Allocate Credits
+        </button>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-6 lg:p-8">
+      <div class="max-w-[1320px] mx-auto space-y-6">
+
+      <!-- 2-col split -->
+      <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+
+        <!-- LEFT: Agreement Preview (3 cols) -->
+        <div class="xl:col-span-3 space-y-5">
+
+          <!-- Document Preview Card -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden fade-up" style="animation-delay:.05s">
+            <!-- Red header bar -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 px-8 py-5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <img src="/static/images/crmlogo.jpeg" alt="CRMpro" class="h-9 w-auto rounded object-contain border-2 border-white/30 bg-white px-1"/>
+                <div>
+                  <p class="text-white font-bold text-base leading-tight">CRMPro Solutions</p>
+                  <p class="text-red-200 text-xs">Service Agreement Document</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-white font-mono font-bold text-sm">{{ agreement.agreement_number }}</p>
+                <p class="text-red-200 text-xs">{{ agreement.created_at[:10] if agreement.created_at else '' }}</p>
+              </div>
+            </div>
+            <!-- Document body -->
+            <div class="px-8 py-6 space-y-6">
+              <!-- Company Info Section -->
+              <div>
+                <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <span class="material-symbols-outlined" style="font-size:14px">business</span> Company Information
+                </p>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                  <div class="col-span-2">
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">Legal Company Name</p>
+                    <p class="text-base font-bold text-stone-900">{{ agreement.company_name }}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">Contact Person</p>
+                    <p class="text-sm font-semibold text-stone-800">{{ agreement.contact_person }}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">GSTIN</p>
+                    <p class="text-sm font-semibold text-stone-800">{{ agreement.gstin or 'N/A' }}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">Email</p>
+                    <p class="text-sm font-medium text-stone-700">{{ agreement.contact_email or agreement.user_email }}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">Phone</p>
+                    <p class="text-sm font-medium text-stone-700">{{ agreement.contact_mobile or 'N/A' }}</p>
+                  </div>
+                  <div class="col-span-2">
+                    <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider mb-0.5">Registered Address</p>
+                    <p class="text-sm text-stone-700 leading-relaxed">{{ agreement.registered_address or 'N/A' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-stone-100"></div>
+
+              <!-- Terms & Conditions -->
+              <div>
+                <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <span class="material-symbols-outlined" style="font-size:14px">gavel</span> Terms & Conditions
+                </p>
+                <div class="bg-stone-50 rounded-xl p-4 text-xs text-stone-600 leading-relaxed space-y-2 border border-stone-100">
+                  <p class="pt-1 flex items-center gap-2">
+                    {% if agr.terms_accepted %}
+                    <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold"><span class="material-symbols-outlined text-emerald-500" style="font-size:16px;font-variation-settings:'FILL' 1">check_circle</span>Terms accepted by customer</span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1 text-rose-600 font-semibold"><span class="material-symbols-outlined" style="font-size:16px">cancel</span>Terms not accepted</span>
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-t border-stone-100"></div>
+
+              <!-- Digital Signature -->
+              <div>
+                <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                  <span class="material-symbols-outlined" style="font-size:14px">draw</span> Digital Signature
+                </p>
+                <div class="flex items-end gap-10">
+                  <div>
+                    <div class="sig-line mb-1.5">
+                      <p class="text-xl font-bold text-stone-800 italic px-2 pb-1" style="font-family:Georgia,serif">{{ agr.signature_name or agr.contact_person }}</p>
+                    </div>
+                    <p class="text-xs text-stone-400">Authorized Signatory</p>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-stone-700">{{ agr.signature_date or 'N/A' }}</p>
+                    <p class="text-xs text-stone-400">Date of Signing</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Verification Panel (2 cols) -->
+        <div class="xl:col-span-2 space-y-5">
+
+          <!-- Status Card -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 fade-up" style="animation-delay:.08s">
+            <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Agreement Status</p>
+            <div class="flex items-center gap-3 p-3 rounded-xl {% if agr.status == 'Approved' %}bg-emerald-50 border border-emerald-200{% elif agr.status == 'Pending Verification' %}bg-amber-50 border border-amber-200{% elif agr.status == 'Rejected' %}bg-rose-50 border border-rose-200{% else %}bg-purple-50 border border-purple-200{% endif %}">
+              {% if agr.status == 'Approved' %}
+                <span class="material-symbols-outlined text-emerald-500" style="font-size:28px;font-variation-settings:'FILL' 1">verified</span>
+                <div><p class="font-bold text-emerald-800">Approved</p><p class="text-xs text-emerald-600">Account is active</p></div>
+              {% elif agr.status == 'Pending Verification' %}
+                <span class="material-symbols-outlined text-amber-500" style="font-size:28px;font-variation-settings:'FILL' 1">pending_actions</span>
+                <div><p class="font-bold text-amber-800">Pending Verification</p><p class="text-xs text-amber-600">Awaiting employee review</p></div>
+              {% elif agr.status == 'Rejected' %}
+                <span class="material-symbols-outlined text-rose-500" style="font-size:28px;font-variation-settings:'FILL' 1">cancel</span>
+                <div><p class="font-bold text-rose-800">Rejected</p><p class="text-xs text-rose-600">Agreement not approved</p></div>
+              {% else %}
+                <span class="material-symbols-outlined text-purple-500" style="font-size:28px;font-variation-settings:'FILL' 1">edit_note</span>
+                <div><p class="font-bold text-purple-800">Needs Changes</p><p class="text-xs text-purple-600">Modification requested</p></div>
+              {% endif %}
+            </div>
+            <div class="mt-3 pt-3 border-t border-stone-100 grid grid-cols-2 gap-2 text-xs">
+              <div><span class="text-stone-400 font-medium">Assigned To</span><p class="font-semibold text-stone-800 mt-0.5">{{ agr.assigned_employee or 'Unassigned' }}</p></div>
+              <div><span class="text-stone-400 font-medium">Credits</span><p class="font-semibold text-stone-800 mt-0.5 {% if agr.credits > 0 %}text-emerald-700{% endif %}">{{ "{:,}".format(agr.credits) }}</p></div>
+            </div>
+          </div>
+
+          <!-- Credit Request Card -->
+          <div class="bg-white rounded-2xl border {% if agr.credits and agr.credits > 0 %}border-emerald-200{% else %}border-stone-200{% endif %} shadow-sm p-5 fade-up" style="animation-delay:.09s">
+            <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Credit Request</p>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center p-3 bg-blue-50 border border-blue-200 rounded-xl">
+                <span class="text-blue-700 font-semibold">Credits Requested</span>
+                <span class="font-bold text-blue-900 text-lg">{{ "{:,}".format(agr.credits_requested or 0) }}</span>
+              </div>
+              {% if agr.price_per_credit and agr.price_per_credit > 0 and agr.credits_requested and agr.credits_requested > 0 %}
+              {% set _base = (agr.credits_requested or 0) * (agr.price_per_credit or 0) %}
+              {% set _gst  = _base * 0.18 %}
+              {% set _total = _base + _gst %}
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-stone-500 font-medium">Base Amount</span>
+                  <span class="font-semibold text-stone-700">&#8377;{{ "{:,.2f}".format(_base) }}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-stone-500 font-medium">GST &amp; Taxes (18%)</span>
+                  <span class="font-semibold text-red-600">&#8377;{{ "{:,.2f}".format(_gst) }}</span>
+                </div>
+                <div class="border-t border-emerald-200 pt-1.5 flex justify-between items-center">
+                  <span class="text-emerald-700 font-bold text-xs">Total (incl. GST)</span>
+                  <span class="font-extrabold text-emerald-800 text-base">&#8377;{{ "{:,.2f}".format(_total) }}</span>
+                </div>
+              </div>
+              {% endif %}
+              <div class="flex justify-between items-center p-3 {% if agr.credits and agr.credits > 0 %}bg-emerald-50 border border-emerald-200{% else %}bg-stone-50 border border-stone-200{% endif %} rounded-xl">
+                <span class="{% if agr.credits and agr.credits > 0 %}text-emerald-700{% else %}text-stone-500{% endif %} font-semibold">Credits Allocated</span>
+                <span class="font-bold {% if agr.credits and agr.credits > 0 %}text-emerald-800{% else %}text-stone-400{% endif %} text-lg">{{ "{:,}".format(agr.credits or 0) }}</span>
+              </div>
+              {% if agr.credit_validity %}
+              <div class="flex justify-between items-center p-3 bg-purple-50 border border-purple-200 rounded-xl">
+                <span class="text-purple-700 font-semibold">Validity Period</span>
+                <span class="font-semibold text-purple-900">{{ agr.credit_validity }}</span>
+              </div>
+              {% endif %}
+            </div>
+
+            {% if agr.credits and agr.credits > 0 %}
+            <!-- Already allocated — show history and warning -->
+            <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-amber-500" style="font-size:16px;font-variation-settings:'FILL' 1">warning</span>
+                <span class="text-xs font-bold text-amber-800">Credits already allocated — verify before adding more</span>
+              </div>
+              {% if agr.allocation_history %}
+              <div class="space-y-1.5 mt-2">
+                {% for entry in agr.allocation_history %}
+                <div class="flex items-center justify-between text-[11px] bg-white border border-amber-100 rounded-lg px-2.5 py-1.5">
+                  <div class="flex items-center gap-1.5 text-stone-600">
+                    <span class="material-symbols-outlined text-emerald-500" style="font-size:13px;font-variation-settings:'FILL' 1">add_card</span>
+                    <span class="font-semibold text-emerald-700">+{{ "{:,}".format(entry.credits_added) }}</span>
+                    <span class="text-stone-400">by {{ entry.employee }}</span>
+                  </div>
+                  <span class="text-stone-400 font-mono">{{ entry.date }}</span>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% if agr.status == 'Approved' %}
+            <a href="/admin-credit-allocation/{{ agreement.id }}" class="w-full mt-3 py-2 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
+              <span class="material-symbols-outlined" style="font-size:16px">add_card</span> Allocate Additional Credits
+            </a>
+            {% else %}
+            <button type="button" disabled title="Complete the verification checklist and approve this agreement first" class="w-full mt-3 py-2 border border-stone-200 bg-stone-100 text-stone-400 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed">
+              <span class="material-symbols-outlined" style="font-size:16px">lock</span> Allocate Additional Credits
+            </button>
+            {% endif %}
+
+            {% elif agr.status == 'Approved' %}
+            <!-- Approved — allocation unlocked -->
+            <div class="mt-4 mb-2 flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <span class="material-symbols-outlined text-emerald-500" style="font-size:16px;font-variation-settings:'FILL' 1">verified</span>
+              <span class="text-xs font-bold text-emerald-800">Agreement approved — you can now allocate credits</span>
+            </div>
+            <a href="/admin-credit-allocation/{{ agreement.id }}" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md inline-flex">
+              <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1">add_card</span> Allocate Credits
+            </a>
+
+            {% elif agr.status != 'Rejected' %}
+            <!-- Not yet allocated, not yet approved -->
+            <button type="button" disabled title="Complete the verification checklist and approve this agreement first" class="w-full mt-4 py-2.5 bg-stone-100 border border-stone-200 text-stone-400 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed">
+              <span class="material-symbols-outlined" style="font-size:18px">lock</span> Allocate Credits
+            </button>
+            <p class="text-[11px] text-stone-400 mt-2 text-center leading-snug">Complete the verification checklist and approve the agreement to unlock credit allocation.</p>
+            {% endif %}
+          </div>
+
+          <!-- Verification Form -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden fade-up no-print" style="animation-delay:.10s">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2">
+              <span class="material-symbols-outlined text-red-500" style="font-size:20px;font-variation-settings:'FILL' 1">fact_check</span>
+              <p class="font-bold text-stone-800 text-sm">Verification Checklist</p>
+            </div>
+            {% if action_error %}
+            <div class="mx-5 mt-4 flex items-start gap-2 p-3 bg-rose-50 border border-rose-200 rounded-xl">
+              <span class="material-symbols-outlined text-rose-500" style="font-size:18px">error</span>
+              <p class="text-xs font-semibold text-rose-700">{{ action_error }}</p>
+            </div>
+            {% endif %}
+            <form id="verificationForm" action="/admin-agreement-action/{{ agreement.id }}" method="POST" class="p-5 space-y-4">
+              <input name="csrf_token" type="hidden" value="{{ session.get('csrf_token', '') }}">
+              <!-- Checklist -->
+              <div class="space-y-2.5">
+                <label class="checklist-label">
+                  <input type="checkbox" name="gstin_verified" class="checklist-cb w-4 h-4 rounded border-stone-300 text-red-600 focus:ring-red-500" {% if agr.checklist and agr.checklist.gstin_verified %}checked{% endif %}/>
+                  <span class="text-sm font-medium text-stone-700">GSTIN Verified</span>
+                  <span class="material-symbols-outlined ml-auto text-stone-300" style="font-size:16px">receipt</span>
+                </label>
+                <label class="checklist-label">
+                  <input type="checkbox" name="identity_verified" class="checklist-cb w-4 h-4 rounded border-stone-300 text-red-600 focus:ring-red-500" {% if agr.checklist and agr.checklist.identity_verified %}checked{% endif %}/>
+                  <span class="text-sm font-medium text-stone-700">Identity Verified</span>
+                  <span class="material-symbols-outlined ml-auto text-stone-300" style="font-size:16px">badge</span>
+                </label>
+                <label class="checklist-label">
+                  <input type="checkbox" name="signature_valid" class="checklist-cb w-4 h-4 rounded border-stone-300 text-red-600 focus:ring-red-500" {% if agr.checklist and agr.checklist.signature_valid %}checked{% endif %}/>
+                  <span class="text-sm font-medium text-stone-700">Signature Valid</span>
+                  <span class="material-symbols-outlined ml-auto text-stone-300" style="font-size:16px">draw</span>
+                </label>
+              </div>
+              <p id="checklistHint" class="text-[11px] text-stone-400 -mt-1" style="display:none;">Check all three items above to enable approval.</p>
+              <!-- Notes -->
+              <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1.5">Employee Notes</label>
+                <textarea name="notes" rows="3" class="w-full text-sm bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-300 resize-none placeholder:text-stone-400 transition-colors" placeholder="Add notes about this agreement...">{{ agr.employee_notes or '' }}</textarea>
+              </div>
+              <!-- Action Buttons -->
+              <div class="flex flex-col gap-2 pt-1">
+                <button type="submit" id="approveBtn" name="action" value="approve" title="Check GSTIN, Identity, and Signature above to enable" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md disabled:bg-stone-100 disabled:text-stone-400 disabled:shadow-none disabled:cursor-not-allowed">
+                  <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1">verified</span> Approve Agreement
+                </button>
+                <button type="submit" name="action" value="request_changes" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md">
+                  <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1">edit_note</span> Request Modification
+                </button>
+                <button type="submit" name="action" value="reject" class="w-full py-2.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 hover:border-rose-300 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                  <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1">cancel</span> Reject Agreement
+                </button>
+              </div>
+            </form>
+          </div>
+          <script>
+          (function(){
+            var form = document.getElementById('verificationForm');
+            if (!form) return;
+            var boxes = Array.prototype.slice.call(form.querySelectorAll('.checklist-cb'));
+            var approveBtn = document.getElementById('approveBtn');
+            var hint = document.getElementById('checklistHint');
+            function refresh(){
+              var allChecked = boxes.every(function(cb){ return cb.checked; });
+              approveBtn.disabled = !allChecked;
+              hint.style.display = allChecked ? 'none' : 'block';
+            }
+            boxes.forEach(function(cb){ cb.addEventListener('change', refresh); });
+            refresh();
+          })();
+          </script>
+
+          <!-- Timeline -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden fade-up" style="animation-delay:.12s">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2">
+              <span class="material-symbols-outlined text-stone-400" style="font-size:20px;font-variation-settings:'FILL' 1">timeline</span>
+              <p class="font-bold text-stone-800 text-sm">Verification Timeline</p>
+            </div>
+            <div class="p-5">
+              {% if agr.timeline %}
+              <div class="relative">
+                <div class="absolute left-4 top-0 bottom-0 w-px bg-stone-200"></div>
+                <div class="space-y-4">
+                  {% for entry in agr.timeline|reverse %}
+                  <div class="flex gap-3 pl-1">
+                    <div class="relative z-10 mt-1">
+                      <div class="w-7 h-7 rounded-full flex items-center justify-center
+                        {% if 'Approved' in entry.event %}bg-emerald-100
+                        {% elif 'Rejected' in entry.event %}bg-rose-100
+                        {% elif 'submitted' in entry.event|lower %}bg-blue-100
+                        {% else %}bg-amber-100{% endif %}
+                        border-2 border-white shadow-sm">
+                        <span class="material-symbols-outlined
+                          {% if 'Approved' in entry.event %}text-emerald-500
+                          {% elif 'Rejected' in entry.event %}text-rose-500
+                          {% elif 'submitted' in entry.event|lower %}text-blue-500
+                          {% else %}text-amber-500{% endif %}"
+                          style="font-size:14px;font-variation-settings:'FILL' 1">
+                          {% if 'Approved' in entry.event %}verified
+                          {% elif 'Rejected' in entry.event %}cancel
+                          {% elif 'submitted' in entry.event|lower %}upload_file
+                          {% else %}edit_note{% endif %}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex-1 pb-1">
+                      <p class="text-sm font-semibold text-stone-800">{{ entry.event }}</p>
+                      <div class="flex items-center gap-2 mt-0.5">
+                        <p class="text-xs text-stone-400">{{ entry.date }}</p>
+                        <span class="w-1 h-1 rounded-full bg-stone-300"></span>
+                        <p class="text-xs text-stone-500 font-medium">{{ entry.user }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% else %}
+              <div class="text-center py-6">
+                <span class="material-symbols-outlined text-stone-300" style="font-size:32px">timeline</span>
+                <p class="text-xs text-stone-400 mt-2">No activity recorded yet</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+        </div><!-- end right col -->
+      </div><!-- end grid -->
+      
+      </div><!-- max-w -->
+    </div><!-- overflow-y-auto -->
+  </main>
+</div>
+
+{% if agr.source_document %}
+<!-- ── Submitted Document Viewer Modal ────────────────────── -->
+<div id="submittedDocModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div id="agrDocModalCard" style="background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,0.28);width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;font-family:'Inter',sans-serif;">
+    <!-- Modal header -->
+    <div style="background:linear-gradient(135deg,#dc2626,#b91c1c);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="material-symbols-outlined" style="font-size:22px;color:#fff;">description</span>
+        <div>
+          <p style="color:#fff;font-weight:800;font-size:15px;margin:0;">Submitted Agreement Document</p>
+          <p style="color:#fca5a5;font-size:11px;margin:0;">{{ agr.source_document_name or agr.source_document }} · {{ agr.agreement_id }}</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="agrDocDownloadBtn" onclick="downloadAgreementDocx()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);border-radius:8px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;">
+          <span class="material-symbols-outlined" style="font-size:15px;">download</span> Download
+        </button>
+        <button onclick="document.getElementById('submittedDocModal').style.display='none'" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);border-radius:8px;padding:7px 10px;color:#fff;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;">✕</button>
+      </div>
+    </div>
+    <!-- Doc render area -->
+    <div id="agrDocScrollArea" style="flex:1;overflow-y:scroll;padding:32px 40px;background:#f8fafc;">
+      <div id="doc-container">
+      <div id="adminDocLoading" style="text-align:center;padding:60px 0;">
+        <div style="width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#dc2626;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;"></div>
+        <p style="color:#6b7280;font-size:13px;">Loading document…</p>
+      </div>
+      <div id="adminDocError" style="display:none;text-align:center;padding:40px;">
+        <span class="material-symbols-outlined" style="font-size:40px;color:#d1d5db;">description</span>
+        <p style="color:#6b7280;font-size:13px;margin-top:8px;">Unable to render the document preview.</p>
+      </div>
+      <div id="adminDocPage" style="display:none;background:#fff;border-radius:10px;border:1px solid #e5e7eb;padding:40px;box-shadow:0 2px 12px rgba(0,0,0,0.06);min-height:400px;font-family:'Times New Roman',serif;font-size:14px;line-height:1.7;color:#1a1a1a;"></div>
+
+      <!-- Signature section shown below doc -->
+      {% if agr.signature_name or agr.signature_image %}
+      <div style="margin-top:24px;background:#fff;border-radius:10px;border:1px solid #e5e7eb;padding:24px 32px;box-shadow:0 2px 8px rgba(0,0,0,0.04);page-break-inside:avoid;break-inside:avoid;">
+        <p style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin:0 0 14px;">Customer Signature</p>
+        <div style="display:flex;align-items:flex-end;gap:40px;flex-wrap:wrap;">
+          <div>
+            {% if agr.signature_image and agr.signature_image.startswith('data:') %}
+              <img src="{{ agr.signature_image }}" alt="Signature" style="height:60px;max-width:220px;object-fit:contain;display:block;margin-bottom:6px;border-bottom:2px solid #1c1917;padding-bottom:4px;">
+            {% else %}
+              <p style="font-family:Georgia,serif;font-size:22px;font-weight:700;font-style:italic;color:#111827;border-bottom:2px solid #1c1917;padding-bottom:4px;min-width:180px;margin:0 0 6px;">{{ agr.signature_name or agr.contact_person }}</p>
+            {% endif %}
+            <p style="font-size:11px;color:#6b7280;margin:0;">Authorized Signatory</p>
+          </div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">{{ agr.signature_designation or '—' }}</p>
+            <p style="font-size:11px;color:#6b7280;margin:0;">Designation</p>
+          </div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">{{ agr.signature_date or '—' }}</p>
+            <p style="font-size:11px;color:#6b7280;margin:0;">Date of Signing</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      </div><!-- /doc-container -->
+    </div>
+  </div>
+</div>
+{% endif %}
+
+</body>
+
+<!-- ── View Document Button injected into the header ──────── -->
+<script>
+{% if agr.source_document %}
+(function(){
+  /* Add "View Document" button next to existing header buttons */
+  var headerBtns = document.querySelector('header .flex.items-center.gap-3.no-print');
+  if (headerBtns) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">visibility</span> View Document';
+    btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;transition:background .15s;';
+    btn.onmouseover = function(){ btn.style.background='#1e40af'; };
+    btn.onmouseout  = function(){ btn.style.background='#1d4ed8'; };
+    btn.onclick = function(){ openDocModal(); };
+    headerBtns.prepend(btn);
+  }
+
+  var _loaded = false;
+  window._adminDocReady = false;
+  function openDocModal() {
+    var modal = document.getElementById('submittedDocModal');
+    modal.style.display = 'flex';
+    if (!_loaded) {
+      var dlBtn = document.getElementById('agrDocDownloadBtn');
+      if (dlBtn) { dlBtn.disabled = true; dlBtn.style.opacity = '0.5'; dlBtn.style.cursor = 'not-allowed'; }
+      loadDoc();
+      _loaded = true;
+    }
+  }
+
+  /* Close on backdrop click */
+  document.getElementById('submittedDocModal').addEventListener('click', function(e){
+    if (e.target === this) this.style.display = 'none';
+  });
+
+  function loadDoc() {
+    var loading = document.getElementById('adminDocLoading');
+    var errDiv  = document.getElementById('adminDocError');
+    var page    = document.getElementById('adminDocPage');
+
+    if (typeof mammoth === 'undefined') {
+      /* Load mammoth.js dynamically */
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+      s.onload = function(){ fetchAndRender(); };
+      s.onerror = function(){ loading.style.display='none'; errDiv.style.display='block'; };
+      document.head.appendChild(s);
+    } else {
+      fetchAndRender();
+    }
+
+    function fetchAndRender() {
+      fetch('/admin-agreement-source-doc/{{ agr.agreement_id }}')
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+        .then(function(buf){ return mammoth.convertToHtml({arrayBuffer: buf}); })
+        .then(function(result){
+          loading.style.display = 'none';
+          var body = result.value || '<p style="color:#9ca3af;text-align:center;padding:40px">Document appears empty.</p>';
+
+          // The source docx opens with its own company letterhead block (name,
+          // registered office, email) before the actual agreement title. Pull that
+          // block out and place it directly under the logo, so the header reads
+          // Logo -> Company/Registered-Office block, and the agreement body then
+          // starts cleanly at the title.
+          var temp = document.createElement('div');
+          temp.innerHTML = body;
+          var titleRe = /customer\s*(&|and)?\s*vendor\s*screening\s*services\s*agreement/i;
+          var children = Array.prototype.slice.call(temp.children);
+          var titleIdx = -1;
+          for (var ci = 0; ci < children.length; ci++) {
+            if (titleRe.test(children[ci].textContent || '')) { titleIdx = ci; break; }
+          }
+          var letterheadInfoHtml = '';
+          if (titleIdx > 0) {
+            for (var ri = 0; ri < titleIdx; ri++) { letterheadInfoHtml += children[ri].outerHTML; }
+            for (var rj = titleIdx - 1; rj >= 0; rj--) { children[rj].remove(); }
+          }
+
+          var letterhead = '<div style="padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid #e5e7eb;">' +
+            '<img src="/static/images/crmlogo.jpeg" alt="CRMPro" style="height:48px;width:auto;object-fit:contain;display:block;margin-bottom:14px;">' +
+            letterheadInfoHtml +
+            '</div>';
+
+          page.innerHTML = letterhead + temp.innerHTML;
+          page.style.display = 'block';
+          /* Inject filled values from agreement record */
+          injectAgrValues(page);
+          window._adminDocReady = true;
+          var dlBtn = document.getElementById('agrDocDownloadBtn');
+          if (dlBtn) { dlBtn.disabled = false; dlBtn.style.opacity = ''; dlBtn.style.cursor = 'pointer'; }
+        })
+        .catch(function(err){
+          console.error('Doc render:', err);
+          loading.style.display = 'none';
+          errDiv.style.display = 'block';
+        });
+    }
+
+    function numberToWordsINR(num) {
+      var a = ['','One ','Two ','Three ','Four ', 'Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+      var b = ['', '', 'Twenty','Thirty','Forty','Fifty', 'Sixty','Seventy','Eighty','Ninety'];
+      if ((num = num.toString()).length > 9) return 'overflow';
+      var n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+      if (!n) return '';
+      var str = '';
+      str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
+      str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
+      str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : '';
+      str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : '';
+      str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+      return str.trim() ? str.trim() + ' Rupees Only' : '';
+    }
+
+    function injectAgrValues(container) {
+      var fieldMap = {
+        'client / company name': '{{ agr.company_name | replace("'", "\\'") }}',
+        'registered address':    '{{ agr.registered_address | replace("'", "\\'") }}',
+        'city / state / pin':    '{{ agr.city_state_pin | replace("'", "\\'") }}',
+        'gstin':                 '{{ agr.gstin | replace("'", "\\'") }}',
+        'pan':                   '{{ agr.pan | replace("'", "\\'") }}',
+        'contact person':        '{{ agr.contact_person | replace("'", "\\'") }}',
+        'designation':           '{{ agr.signature_designation | replace("'", "\\'") }}',
+        'email address':         '{{ agr.contact_email | replace("'", "\\'") }}',
+        'phone / mobile':        '{{ agr.contact_mobile | replace("'", "\\'") }}'
+      };
+
+      function resolvePackForCredits(n) {
+          if (n === 1)           return 'standard';
+          if (n >= 2  && n <= 10) return 'starter';
+          if (n >= 11 && n <= 29) return 'growth';
+          if (n >= 30 && n <= 50) return 'enterprise';
+          if (n > 50)             return 'custom';
+          return 'custom';
+      }
+
+      var qty = parseInt('{{ agr.credits_requested or agr.package_quantity or 0 }}', 10) || 0;
+      var rate = parseFloat('{{ agr.price_per_credit or 0 }}') || 0;
+      var baseAmt = qty * rate;
+      var gstAmt = baseAmt * 0.18;
+      var totalAmt = baseAmt + gstAmt;
+      var totalWords = numberToWordsINR(totalAmt);
+      var pkg = resolvePackForCredits(qty);
+
+      var PRICE_PACK_ROWS = [
+        { match: 'standard',   key: 'standard'   },
+        { match: 'starter',    key: 'starter'     },
+        { match: 'growth',     key: 'growth'      },
+        { match: 'enterprise', key: 'enterprise'  },
+        { match: 'custom',     key: 'custom'      },
+        { match: 'grand total', key: 'grand_total' }
+      ];
+      var PRICE_COL_KEYS = [
+        { col: 'pack',  matches: ['package', 'pack'] },
+        { col: 'qty',   matches: ['qty','quantity','no.','number'] },
+        { col: 'rate',  matches: ['rate','price'] },
+        { col: 'gst',   matches: ['gst','tax'] },
+        { col: 'total', matches: ['total'] }
+      ];
+
+      var tables = container.querySelectorAll('table');
+      tables.forEach(function(tbl){
+        var rows = Array.prototype.slice.call(tbl.querySelectorAll('tr'));
+        var isPriceTable = false;
+        var isSignatureTable = false;
+        var colIndices = {};
+        
+        if (rows.length > 0) {
+            var hdrTexts = Array.prototype.slice.call(rows[0].querySelectorAll('td, th')).map(function(c){return c.textContent.trim().toLowerCase();});
+            var hasPack = hdrTexts.some(function(t){return t.indexOf('pack')!==-1 || t.indexOf('package')!==-1;});
+            var hasTotal = hdrTexts.some(function(t){return t.indexOf('total')!==-1;});
+            var hasGst = hdrTexts.some(function(t){return t.indexOf('gst')!==-1 || t.indexOf('tax')!==-1;});
+            
+            if (hasPack && hasTotal && hasGst) {
+                isPriceTable = true;
+                hdrTexts.forEach(function (txt, idx) {
+                    PRICE_COL_KEYS.forEach(function (ck) {
+                        if (colIndices[ck.col] === undefined && ck.matches.some(function(m){return txt.indexOf(m)!==-1;})) {
+                            colIndices[ck.col] = idx;
+                        }
+                    });
+                });
+            }
+            
+            var hasBehalf = hdrTexts.some(function(t){return t.indexOf('behalf of')!==-1;});
+            if (hasBehalf) {
+                isSignatureTable = true;
+            }
+        }
+
+        rows.forEach(function(row, rowIdx){
+          var cells = Array.prototype.slice.call(row.querySelectorAll('td, th'));
+          if (cells.length < 2) return;
+
+          if (isSignatureTable && rowIdx > 0) {
+              var label = cells[0].textContent.trim().toLowerCase();
+              var rightLabel = cells[1].textContent.trim().toLowerCase();
+              if (cells[0]) {
+                  cells[0].innerHTML = cells[0].innerHTML.replace(/_{2,}/g, '');
+                  if (label.indexOf('date') !== -1) {
+                      cells[0].innerHTML = cells[0].innerHTML.replace(/Auto date/i, '{{ agr.crmpro_upload_date or "" }}');
+                  }
+              }
+              var val = '';
+
+              if (rightLabel.indexOf('signature') !== -1) {
+                  val = '{{ (agr.signature_name or agr.contact_person or "") | replace("\'", "\\\'") }}';
+              } else if (rightLabel.indexOf('name') !== -1) {
+                  val = '{{ (agr.contact_person or "") | replace("\'", "\\\'") }}';
+              } else if (rightLabel.indexOf('designation') !== -1) {
+                  val = '{{ (agr.signature_designation or "") | replace("\'", "\\\'") }}';
+              } else if (rightLabel.indexOf('date') !== -1) {
+                  val = '{{ (agr.client_signature_date or "") | replace("\'", "\\\'") }}';
+              } else if (rightLabel.indexOf('place') !== -1) {
+                  val = '{{ (agr.city_state_pin or "") | replace("\'", "\\\'") }}';
+              }
+
+              if (cells[1] && val) {
+                  cells[1].innerHTML = cells[1].innerHTML.replace(/_{2,}/g, '<strong>' + val + '</strong>');
+              } else if (cells[1] && rightLabel.indexOf('date') !== -1 && cells[1].innerHTML.indexOf('Auto date') !== -1) {
+                  cells[1].innerHTML = cells[1].innerHTML.replace(/Auto date/i, '<strong>{{ agr.client_signature_date or "" }}</strong>');
+              }
+              return;
+          }
+
+          if (isPriceTable && rowIdx > 0) {
+              var packKey = null;
+              for (var ci2 = 0; ci2 < cells.length; ci2++) {
+                  var cellTxt = cells[ci2].textContent.trim().toLowerCase();
+                  for (var pi = 0; pi < PRICE_PACK_ROWS.length; pi++) {
+                      if (cellTxt.indexOf(PRICE_PACK_ROWS[pi].match) !== -1) {
+                          packKey = PRICE_PACK_ROWS[pi].key; break;
+                      }
+                  }
+                  if (packKey) break;
+              }
+              if (!packKey) return;
+              
+              if (packKey === 'grand_total') {
+                  var totalColIdx = colIndices['total'];
+                  var targetCell = (totalColIdx !== undefined && cells[totalColIdx]) ? cells[totalColIdx] : cells[cells.length - 1];
+                  targetCell.innerHTML = '<p style="font-weight:700;color:#111827;">\u20B9' + totalAmt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</p>';
+                  return;
+              }
+              
+              if (packKey === pkg && qty > 0) {
+                  var packDisplayNames = {
+                      'standard': 'Standard Pack',
+                      'starter': 'Starter Pack',
+                      'growth': 'Growth Pack',
+                      'enterprise': 'Enterprise Pack',
+                      'custom': 'Custom Pack'
+                  };
+                  var displayTxt = packDisplayNames[packKey] || packKey;
+                  if (colIndices['pack'] !== undefined && cells[colIndices['pack']]) cells[colIndices['pack']].innerHTML = '<p style="font-weight:700;color:#111827;">' + displayTxt + '</p>';
+                  if (colIndices['qty'] !== undefined && cells[colIndices['qty']]) cells[colIndices['qty']].innerHTML = '<p style="font-weight:700;color:#111827;">' + qty + '</p>';
+                  if (colIndices['rate'] !== undefined && cells[colIndices['rate']]) cells[colIndices['rate']].innerHTML = '<p style="font-weight:700;color:#111827;">\u20B9' + rate.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</p>';
+                  if (colIndices['gst'] !== undefined && cells[colIndices['gst']]) cells[colIndices['gst']].innerHTML = '<p style="font-weight:700;color:#111827;">\u20B9' + gstAmt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</p>';
+                  if (colIndices['total'] !== undefined && cells[colIndices['total']]) cells[colIndices['total']].innerHTML = '<p style="font-weight:700;color:#111827;">\u20B9' + totalAmt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</p>';
+              }
+          } else {
+              var label = cells[0].textContent.trim().toLowerCase();
+              for (var key in fieldMap) {
+                if (label.indexOf(key) !== -1 && fieldMap[key]) {
+                  var vc = cells[cells.length - 1];
+                  vc.innerHTML = '<p style="font-weight:700;color:#111827;">' + fieldMap[key] + '</p>';
+                  break;
+                }
+              }
+              if (label.indexOf('in words') !== -1 || label.indexOf('amount in words') !== -1) {
+                  cells[cells.length - 1].innerHTML = '<p style="font-weight:700;color:#111827;">' + totalWords + '</p>';
+              }
+          }
+        });
+      });
+    }
+  }
+  window.downloadAgreementDocx = function downloadAgreementDocx() {
+    /* Purely client-side: grab the already-rendered, already-filled preview
+       (#doc-container — same values injectAgrValues() put on screen) and
+       save it as a standalone .html file. No server round-trip needed. */
+    var source = document.getElementById('doc-container');
+    if (!source) return;
+    if (!window._adminDocReady) {
+      alert('The document is still loading. Please wait a moment and try Download again.');
+      return;
+    }
+
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<title>Agreement {{ agr.agreement_id }}</title>' +
+      '<style>' +
+      'body{background:#fef2f2;font-family:"Times New Roman",serif;font-size:14px;line-height:1.7;color:#1a1a1a;padding:40px 0;margin:0;}' +
+      '.agr-doc-card{background:#fff;max-width:900px;margin:0 auto;padding:40px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.25);}' +
+      '.agr-doc-card p{margin:0 0 8px;} .agr-doc-card h1{font-size:17px;font-weight:700;margin:20px 0 10px;color:#111;}' +
+      '.agr-doc-card h2{font-size:14.5px;font-weight:700;margin:18px 0 8px;color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:4px;}' +
+      '.agr-doc-card h3{font-size:13.5px;font-weight:700;margin:14px 0 6px;color:#374151;}' +
+      '.agr-doc-card table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:12px;font-family:Arial,sans-serif;}' +
+      '.agr-doc-card td,.agr-doc-card th{border:1px solid #d1d5db;padding:7px 11px;vertical-align:top;}' +
+      '.agr-doc-card th{background:#f9fafb;font-weight:700;color:#374151;}' +
+      '.agr-doc-card ul,.agr-doc-card ol{margin:0 0 10px;padding-left:20px;} .agr-doc-card li{margin-bottom:4px;}' +
+      '.agr-doc-card strong,.agr-doc-card b{font-weight:700;} .agr-doc-card em,.agr-doc-card i{font-style:italic;}' +
+      '</style></head><body><div class="agr-doc-card">' + source.innerHTML + '</div></body></html>';
+
+    /* The logo <img> is injected with a root-relative src ("/static/...")
+       which only resolves while viewed through the server. Once saved as a
+       standalone file, the browser would try to load it from the local
+       filesystem instead and fail. Rewrite it to an absolute URL so it keeps
+       loading from this app no matter where the downloaded file is opened. */
+    html = html.replace(/src="\//g, 'src="' + window.location.origin + '/');
+
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Agreement_{{ agr.agreement_id }}.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+})();
+{% endif %}
+</script>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+#adminDocPage p   { margin: 0 0 8px; }
+#adminDocPage h1  { font-size: 17px; font-weight: 700; margin: 20px 0 10px; color: #111; }
+#adminDocPage h2  { font-size: 14.5px; font-weight: 700; margin: 18px 0 8px; color: #111; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+#adminDocPage h3  { font-size: 13.5px; font-weight: 700; margin: 14px 0 6px; color: #374151; }
+#adminDocPage table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 12px; font-family: 'Inter', sans-serif; }
+#adminDocPage td, #adminDocPage th { border: 1px solid #d1d5db; padding: 7px 11px; vertical-align: top; }
+#adminDocPage th  { background: #f9fafb; font-weight: 700; color: #374151; }
+#adminDocPage ul, #adminDocPage ol { margin: 0 0 10px; padding-left: 20px; }
+#adminDocPage li  { margin-bottom: 4px; }
+#adminDocPage strong, #adminDocPage b { font-weight: 700; }
+#adminDocPage em, #adminDocPage i { font-style: italic; }
+</style>
+</html>

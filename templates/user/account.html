@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>My Account | CRMpro</title>
+
+  <!-- Tailwind CSS and Standard Google Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/request.css?v=20260619-darknavbar-v2">
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface-lowest': '#FFFFFF',
+            'border-subtle': '#E2E2E5',
+            'on-primary': '#ffffff',
+            'vibrant-red': '#FF3131',
+            'background': '#f8f9fa',
+            'primary': '#0f172a',
+            'secondary': '#64748b',
+            'success-green': '#16A34A'
+          },
+          borderRadius: {
+            DEFAULT: '12px',
+            lg: '16px',
+            xl: '20px'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/static/css/account.css?v=20260623">
+</head>
+
+<body class="bg-background text-primary font-sans overflow-x-hidden">
+
+  <!-- Dynamic Sidebar Navigation -->
+  <div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+
+  <!-- Main Content Column -->
+  <main class="account-page-container">
+    <div class="max-w-4xl mx-auto">
+
+      <!-- Premium Hero Header -->
+      <section class="mb-8">
+        <div class="premium-header bg-gradient-to-r from-red-500 to-red-600 shadow-lg rounded-2xl p-6 text-white flex flex-col md:flex-row justify-between items-center gap-4 relative overflow-hidden" 
+             style="background: linear-gradient(165deg, #f0484f 0%, #c81d24 100%); border: none;">
+          
+          <div class="flex items-center gap-4 z-10">
+            <div class="w-16 h-16 rounded-full bg-white text-red-600 flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white/20">
+              {{ user_initial }}
+            </div>
+            <div>
+              <p class="text-xs tracking-widest text-red-100 font-bold uppercase mb-1">Account & Settings</p>
+              <h1 class="text-2xl font-extrabold tracking-tight">{{ user_name }}</h1>
+              <p class="text-sm text-red-100/90 font-medium">{{ user_company }}</p>
+            </div>
+          </div>
+          
+          <!-- Info Pill Section -->
+
+          <!-- Subtle back decor elements -->
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/5 rounded-full pointer-events-none"></div>
+          <div class="absolute -left-10 -top-10 w-32 h-32 bg-white/5 rounded-full pointer-events-none"></div>
+        </div>
+      </section>
+
+      <!-- Account Content Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Column 1: Wallet & Credit Card -->
+        <div class="md:col-span-1 flex flex-col gap-6">
+          
+          <!-- Credits Premium Card -->
+          <div class="bg-white text-[#991b1b] rounded-2xl p-6 shadow-[0_8px_28px_rgba(220,38,38,0.14)] border-2 border-[#dc2626] flex flex-col justify-between h-56 relative overflow-hidden">
+            <div class="absolute left-0 top-0 bottom-0 w-[6px] bg-[#dc2626] rounded-l-2xl"></div>
+            <div class="z-10 ml-2">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-[#dc2626] font-bold">Credit Balance</p>
+                  <h2 class="text-3xl font-extrabold mt-1 tracking-tight text-[#991b1b]">{{ "{:,}".format(credit_balance) }}</h2>
+                </div>
+                <span class="material-symbols-outlined text-[#dc2626] text-3xl">toll</span>
+              </div>
+              <p class="text-[11px] text-[#7f1d1d] font-medium mt-3">Valid for all reports & risk evaluations</p>
+            </div>
+
+            <div class="mt-auto z-10 flex flex-col gap-2 ml-2">
+              <a href="/credits-history" class="w-100 block text-center py-2.5 px-4 bg-red-50 hover:bg-red-100 text-[#dc2626] font-extrabold text-xs uppercase tracking-widest rounded-lg shadow-sm transition-all duration-200 transform hover:-translate-y-[1px] border border-[#dc2626]/20">
+                View History & Details
+              </a>
+            </div>
+            
+            <!-- Radial glow back styling -->
+            <div class="absolute w-48 h-48 -right-20 -bottom-20 rounded-full bg-red-500/5 blur-3xl pointer-events-none"></div>
+          </div>
+
+          <!-- Support & Resources Widget -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Resources & Support</h3>
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3 py-2 border-b border-slate-100">
+                <span class="material-symbols-outlined text-slate-400 text-lg">mail</span>
+                <div class="flex flex-col">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Contact Helpdesk</span>
+                  <a href="mailto:connect@crm-pro.in" class="text-xs text-red-600 font-bold hover:underline">connect@crm-pro.in</a>
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-3 py-2 border-b border-slate-100">
+                <span class="material-symbols-outlined text-slate-400 text-lg">description</span>
+                <div class="flex flex-col">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Help & Disclaimers</span>
+                  <a href="/disclaimer" class="text-xs text-slate-700 font-bold hover:underline">Legal Terms & Disclaimer</a>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 py-2 border-b border-slate-100">
+                <span class="material-symbols-outlined text-slate-400 text-lg">gavel</span>
+                <div class="flex flex-col">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Privacy & Security</span>
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-700 font-bold hover:underline">Privacy Policy</a>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 py-1">
+                <span class="material-symbols-outlined text-slate-400 text-lg">info</span>
+                <div class="flex flex-col">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">About Platform</span>
+                  <a href="/about" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-700 font-bold hover:underline">About Us</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Column 2: Details List (Account Details cards) -->
+        <div class="md:col-span-2 flex flex-col gap-6">
+
+          <!-- Card Group: Identity & Profile Details -->
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Company Profile & Security</h3>
+              <span class="material-symbols-outlined text-slate-400">shield</span>
+            </div>
+
+            <div class="divide-y divide-slate-100 px-6">
+              
+              <!-- Company Name Row -->
+              <div class="py-4 flex justify-between items-center gap-4 account-line-item" data-field="company" data-label="Company Name" data-value="{{ user_company }}">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Company Name</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1 field-display-value">{{ user_company }}</span>
+                </div>
+                <button type="button" class="edit-trigger-btn px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white hover:border-red-500 text-red-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> Edit
+                </button>
+              </div>
+
+              <!-- Account Email Row -->
+              <div class="py-4 flex justify-between items-center gap-4 account-line-item" data-field="email" data-label="Account Email" data-value="{{ user_email }}">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Account Email</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1 field-display-value">{{ user_email }}</span>
+                </div>
+                <button type="button" class="edit-trigger-btn px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white hover:border-red-500 text-red-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> Edit
+                </button>
+              </div>
+
+              <!-- Password Reset Row -->
+              <div class="py-4 flex justify-between items-center gap-4 account-line-item" data-field="password" data-label="Account Password" data-value="">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Account Password</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1 field-display-value">••••••••</span>
+                </div>
+                <button type="button" class="edit-trigger-btn px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white hover:border-red-500 text-red-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[14px]">lock_reset</span> Reset
+                </button>
+              </div>
+
+              <!-- Mobile Number Row -->
+              <div class="py-4 flex justify-between items-center gap-4 account-line-item" data-field="phone" data-label="Mobile Number" data-value="{{ user_phone }}">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Mobile Number</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1 field-display-value">{{ user_phone if user_phone else "Mobile number not added" }}</span>
+                </div>
+                <button type="button" class="edit-trigger-btn px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white hover:border-red-500 text-red-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> {{ 'Edit' if user_phone else 'Add' }}
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Card Group: Billing & Legal Details -->
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Tax & Billing Identity</h3>
+              <span class="material-symbols-outlined text-slate-400">payments</span>
+            </div>
+
+            <div class="divide-y divide-slate-100 px-6">
+              
+              <!-- GSTIN Number Row -->
+              <div class="py-4 flex justify-between items-center gap-4 account-line-item" data-field="gstin" data-label="GSTIN Number" data-value="{{ user_gstin }}">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">GSTIN Number</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1 field-display-value">{{ user_gstin if user_gstin else "GSTIN not added" }}</span>
+                </div>
+                <button type="button" class="edit-trigger-btn px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-500 hover:text-white hover:border-red-500 text-red-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[14px]">edit</span> {{ 'Edit' if user_gstin else 'Add' }}
+                </button>
+              </div>
+
+              <!-- Invoices Table Row -->
+              <div class="py-4 flex justify-between items-center gap-4">
+                <div class="flex-1">
+                  <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Last Generated Invoice</span>
+                  <span class="block text-sm font-bold text-slate-800 mt-1">Not generated</span>
+                </div>
+                <a href="/buy" class="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 text-center">
+                  <span class="material-symbols-outlined text-[14px]">receipt</span> View History
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Logout Button -->
+          <div class="flex justify-end">
+            <a href="/logout" class="px-6 py-2.5 bg-slate-200 hover:bg-red-500 hover:text-white text-slate-700 text-sm font-extrabold uppercase tracking-widest rounded-xl transition-all duration-200 flex items-center gap-2 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">logout</span> Log Out
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Sidebar injection logic script -->
+  <script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+
+  <script src="/static/js/account.js?v=20260623"></script>
+</body>
+</html>

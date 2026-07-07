@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Employee | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: #374151;
+    }
+    .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-family: inherit;
+        transition: border-color 0.15s ease-in-out;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .btn-submit {
+        background: #2563eb;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 600;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+    }
+    .btn-submit:hover {
+        background: #1d4ed8;
+    }
+    .alert {
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+    .alert.success {
+        background-color: #d1fae5;
+        color: #065f46;
+        display: block;
+    }
+    .alert.error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        display: block;
+    }
+    .employee-tab {
+        position: relative;
+        transition: color 0.2s;
+    }
+    .employee-tab:hover {
+        color: #2563eb;
+    }
+    .employee-tab.active {
+        color: #2563eb;
+    }
+    .employee-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #2563eb;
+        border-radius: 2px 2px 0 0;
+    }
+    .employee-tab-content {
+        display: none;
+    }
+    .employee-tab-content.visible {
+        display: block;
+    }
+</style>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a class="active" href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main flex-1 overflow-y-auto bg-gray-50">
+<header class="bg-white border-b border-gray-200 px-8 py-6">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-sm font-semibold text-blue-600 uppercase tracking-wider mb-1">User Administration</p>
+<h1 class="text-3xl font-bold text-gray-900">Employee</h1>
+<p class="text-gray-500 mt-2">Manage employee accounts and view task summaries.</p>
+</div>
+</div>
+<div class="flex gap-8 mt-6 border-b border-gray-200">
+<button class="employee-tab active pb-3 text-sm font-semibold text-blue-600" data-tab="add">Add Employee</button>
+<button class="employee-tab pb-3 text-sm font-semibold text-gray-500" data-tab="summary">Employee Summary</button>
+</div>
+</header>
+
+<div id="tab-add" class="employee-tab-content visible">
+<div class="form-container">
+    <div id="alert-container" class="alert"></div>
+    <form id="addEmployeeForm" onsubmit="submitForm(event)">
+        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+        <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" id="name" name="name" class="form-input" required placeholder="e.g. John Doe">
+        </div>
+        
+        <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-input" required placeholder="e.g. john@crmpro.local">
+        </div>
+        
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div style="position: relative;">
+                <input type="password" id="password" name="password" class="form-input" required placeholder="Enter password" style="padding-right: 40px;">
+                <button type="button" id="toggle-password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #9ca3af;">
+                    <span class="material-symbols-outlined" style="font-size: 20px; display: block;">visibility</span>
+                </button>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit">
+            <span class="material-symbols-outlined mr-3">person_add</span>
+            Create Employee
+        </button>
+    </form>
+</div>
+</div>
+
+<div id="tab-summary" class="employee-tab-content">
+<div style="margin: 2rem;">
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0;">
+      <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0;">Employee Task Summary</h2>
+      <p style="font-size: 13px; color: #64748b; margin: 4px 0 0;">Pending and completed tasks per employee.</p>
+    </div>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+        <thead>
+          <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+            <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Employee</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Total</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Pending</th>
+            <th style="padding: 12px 16px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Completed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in employee_task_summary %}
+          <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 12px 16px; font-weight: 600; color: #1e293b; font-size: 14px;">{{ emp.name }}</td>
+            <td style="padding: 12px 16px; text-align: center; color: #1e293b; font-size: 14px;">{{ emp.total }}</td>
+            <td style="padding: 12px 16px; text-align: center;">
+              <span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; {% if emp.pending > 0 %}background: #fffbeb; color: #b45309;{% else %}background: #f0fdf4; color: #15803d;{% endif %}">{{ emp.pending }}</span>
+            </td>
+            <td style="padding: 12px 16px; text-align: center;">
+              <span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f0fdf4; color: #15803d;">{{ emp.completed }}</span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="padding: 48px 16px; text-align: center; color: #94a3b8;">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="font-size: 36px; color: #cbd5e1;">group_off</span>
+                <p style="margin: 0; font-size: 14px;">No employees found.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</main>
+
+<script>
+    document.querySelectorAll('.employee-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.employee-tab').forEach(function(t) {
+                t.classList.remove('active', 'text-blue-600');
+                t.classList.add('text-gray-500');
+            });
+            this.classList.add('active', 'text-blue-600');
+            this.classList.remove('text-gray-500');
+            document.querySelectorAll('.employee-tab-content').forEach(function(c) {
+                c.classList.remove('visible');
+            });
+            document.getElementById('tab-' + this.getAttribute('data-tab')).classList.add('visible');
+        });
+    });
+
+    async function submitForm(e) {
+        e.preventDefault();
+        
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const alertBox = document.getElementById('alert-container');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Creating...';
+        alertBox.className = 'alert';
+        
+        try {
+            const response = await fetch('/admin-add-employee', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': data.csrf_token
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.ok) {
+                alertBox.textContent = result.message;
+                alertBox.className = 'alert success';
+                form.reset();
+            } else {
+                alertBox.textContent = result.error || 'An error occurred';
+                alertBox.className = 'alert error';
+            }
+        } catch (error) {
+            alertBox.textContent = 'A network error occurred.';
+            alertBox.className = 'alert error';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span class="material-symbols-outlined mr-3">person_add</span> Create Employee';
+        }
+    }
+
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            const icon = togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) {
+                icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

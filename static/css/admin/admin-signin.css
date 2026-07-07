@@ -1,0 +1,94 @@
+/* Existing Base Styles */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #1a1a1a;
+    line-height: 1.5;
+}
+
+.admin-signin-page {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDsqY4qiHslF5F2PeEISyPlSb505KRSNpUvvdj_Dmcz5exXh7Rj65wqnkVmQJTHSljy5Cx_rfhDlko9Orz8c_X3SrnfP0q07FodMtmDveCcmT9Cu4B9t11fUg6-jrP44BwoRGnHu5rJeTd1p_ZvLSobnuC4fomDaRRW8EHCDOCJwJyvV7kE1ldZcILeUa8dK8x0dHmah8YuYO1kUV5xFxWHov6K34oHLKzdCCsA02Gi10sDUU84D1yYx7or9OeXVflEn37-MTNGQg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+.filled-symbol {
+    font-variation-settings: 'FILL' 1;
+}
+
+/* Animations */
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.98) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Applying enhancements via existing selectors */
+
+/* The Login Card */
+main .lg\:col-span-5 > div {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03) !important;
+    animation: fadeInScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Editorial Content Box */
+main .lg\:col-span-7 > div {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    animation: fadeInScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+
+/* Feature Cards */
+main .grid-cols-2 > div {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    animation: fadeInScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+main .grid-cols-2 > div:hover {
+    transform: translateY(-6px);
+    background: white !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Typography Refinements */
+h1, h2, h3 {
+    letter-spacing: -0.02em;
+    color: #111;
+}
+
+p {
+    color: #4b5563;
+}
+
+/* Input Styling */
+input {
+    transition: all 0.2s ease !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+input:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Button Styling */
+button[type="submit"] {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    letter-spacing: 0.01em;
+}
+
+button[type="submit"]:hover {
+    letter-spacing: 0.02em;
+    box-shadow: 0 10px 15px -3px rgba(255, 49, 49, 0.3) !important;
+}

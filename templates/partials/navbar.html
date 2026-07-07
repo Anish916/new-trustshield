@@ -1,0 +1,247 @@
+<div id="csrf-token-meta" data-token="{{ csrf_token }}" style="display: none;"></div>
+<header class="navbar">
+
+  <!-- TOP SECTION -->
+
+  <div class="top-section">
+
+    <div class="logo">
+
+      <img src="/static/images/crmlogo.jpeg"
+           alt="CRM Logo">
+
+    </div>
+
+  </div>
+
+  <!-- NAVIGATION -->
+
+  <div class="nav-left">
+
+    <nav class="nav-links">
+
+      <!-- DASHBOARD -->
+
+      <a href="/dashboard"
+         data-page="dashboard">
+
+        <img src="/static/images/menu.png"
+             alt="dashboard icon">
+
+        <span>
+          Portfolio
+        </span>
+
+      </a>
+
+
+      <!-- REQUEST -->
+
+      <a href="/request"
+         data-page="request">
+
+        <img src="/static/images/hand.png"
+             alt="request icon">
+
+        <span>
+          Generate Request
+        </span>
+
+      </a>
+
+      <!-- TRACK REQUESTS -->
+
+      <a href="/tracking"
+         data-page="track">
+
+        <img src="/static/images/tracking.png"
+             alt="tracking icon">
+
+        <span>
+          Track Requests
+        </span>
+
+      </a>
+
+      <!-- RISK REPORTS -->
+
+      <a href="/reports"
+         data-page="reports">
+
+        <img src="/static/images/request-for-proposal (1).png"
+             alt="reports icon">
+
+        <span>
+          Risk Reports
+        </span>
+
+      </a>
+
+      <!-- CREDIT HISTORY -->
+
+      <a href="/credits-history"
+         data-page="credits">
+
+        <img src="/static/images/history.svg"
+             alt="credit history icon">
+
+        <span>
+          Credit History
+        </span>
+
+      </a>
+
+      <!-- AGREEMENT -->
+
+      <a href="/agreements"
+         data-page="agreement">
+
+        <span class="material-symbols-outlined" style="font-size:23px;width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center;opacity:0.75;flex-shrink:0;">description</span>
+
+        <span>
+          My Agreements
+        </span>
+
+      </a>
+
+      <!-- BUY -->
+
+      <a href="/buy"
+         data-page="buy"
+         style="display: none;">
+
+        <img src="/static/images/rupee.png"
+             alt="buy icon">
+
+        <span>
+          Buy
+        </span>
+
+      </a>
+
+    </nav>
+
+  </div>
+
+  <!-- BOTTOM SECTION -->
+
+  <div class="bottom-section">
+
+    <div class="credits">
+
+      <span class="material-symbols-outlined">
+        toll
+      </span>
+
+      <span>
+        {{ "{:,}".format(credit_balance) }} Credits
+      </span>
+
+    </div>
+
+    <a class="profile-trigger"
+       href="/account"
+       id="profile-trigger"
+       style="text-decoration: none;">
+      <span class="profile-avatar">
+        {{ user_initial }}
+      </span>
+      <span class="profile-copy">
+        <strong>{{ user_name }}</strong>
+        <small>My Account</small>
+      </span>
+    </a>
+
+  </div>
+
+</header>
+
+<div class="account-backdrop"
+     id="account-backdrop"
+     style="display: none;"
+     hidden></div>
+
+<aside class="account-panel"
+       id="account-panel"
+       style="display: none;"
+       aria-label="My account"
+       aria-hidden="true">
+  <div class="account-tabs">
+    <button class="active"
+            type="button">
+      My Account
+    </button>
+    <button class="account-close"
+            id="account-close"
+            type="button"
+            aria-label="Close account details">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+
+  <div class="account-avatar-row">
+    <span class="account-avatar">
+      {{ user_initial }}
+    </span>
+    <div>
+      <strong>{{ user_name }}</strong>
+      <p>{{ user_company }}</p>
+    </div>
+  </div>
+
+  <div class="account-detail-table">
+    <div class="account-section-label">Credits</div>
+    <div class="account-detail-content credits-card">
+      <div class="account-line">
+        <span>Available Credits: <strong>{{ "{:,}".format(credit_balance) }}</strong></span>
+        <a href="/buy" class="buy-more-btn">Buy More Credits</a>
+      </div>
+      <div class="account-line">
+        <span>Credits Purchase History <a href="/buy" class="history-link">Details</a></span>
+      </div>
+    </div>
+
+    <div class="account-section-label">Identity</div>
+    <div class="account-detail-content">
+      <div class="account-line">
+        <span>{{ user_company }}</span>
+        <button type="button">Change Name</button>
+      </div>
+      <div class="account-line">
+        <span>{{ user_email }}</span>
+        <button type="button">Change Account Email</button>
+      </div>
+      <div class="account-line">
+        <span>********</span>
+        <button type="button">Change Password</button>
+      </div>
+      <div class="account-line">
+        <span>{{ user_phone if user_phone else "Mobile number not added" }}</span>
+        <button type="button">Change Mobile Number</button>
+      </div>
+    </div>
+
+    <div class="account-section-label">GSTIN</div>
+    <div class="account-detail-content">
+      <div class="account-line">
+        <span>{{ user_gstin if user_gstin else "GSTIN not added" }}</span>
+        <button type="button">Change GSTIN</button>
+      </div>
+    </div>
+
+    <div class="account-section-label">Invoices</div>
+    <div class="account-detail-content">
+      <div class="account-line">
+        <span>Last Invoice Date: <strong>Not generated</strong></span>
+        <button type="button">Invoices</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 20px; border-top: 1px solid #e2e8f0; margin-top: auto;">
+    <a href="/logout" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; font-weight: 700; transition: all 0.2s;" onmouseover="this.style.background='#fee2e2'; this.style.color='#ef4444'" onmouseout="this.style.background='#f1f5f9'; this.style.color='#475569'">
+      <span class="material-symbols-outlined">logout</span>
+      Logout
+    </a>
+  </div>
+</aside>

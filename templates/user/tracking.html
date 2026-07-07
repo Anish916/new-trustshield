@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="/static/js/page-loader.js"></script>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Tracking Dashboard | CRMpro</title>
+
+  <!-- GOOGLE FONTS -->
+
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+  <!-- MATERIAL ICONS -->
+
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+        rel="stylesheet">
+
+  <!-- CSS -->
+
+  <link rel="stylesheet"
+        href="/static/css/request.css?v=20260619-darknavbar-v2">
+
+  <link rel="stylesheet" href="/static/css/tracking-layout.css?v=20260623">
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+<link href="/static/css/tracking-premium.css?v=20260625-cardwidth" rel="stylesheet"/>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+
+  <div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="tracking-layout-grid">
+
+    <button id="mobile-sidebar-toggle" class="mobile-sidebar-toggle-btn" aria-label="Open requests panel">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="request-sidebar collapsed">
+  <div class="sidebar-header">
+    <button id="sidebar-toggle" class="sidebar-toggle-btn" aria-label="Toggle requests panel" aria-expanded="false">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <h2>YOUR REQUESTS</h2>
+    <span class="material-symbols-outlined">history</span>
+  </div>
+
+  <!-- SIDEBAR SEARCH -->
+  <div class="sidebar-search-wrapper">
+    <div class="search-field">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" id="sidebar-search" placeholder="Search requests..." autocomplete="off">
+    </div>
+  </div>
+
+  <div id="request-list" class="request-list">
+    <div class="list-skeleton">Loading requests...</div>
+  </div>
+</aside>
+
+    <div class="tracking-main-content">
+
+      <!-- TOP HEADER -->
+
+      <section class="tracking-header">
+
+      <div>
+
+        <p class="tracking-label">
+          LIVE REPORT TRACKING
+        </p>
+
+        <h1>
+          Report Journey Tracker
+        </h1>
+
+      </div>
+
+      <div class="tracking-status">
+
+        <span class="status-dot"></span>
+
+        <span id="user-live-status">
+          No request selected
+        </span>
+
+      </div>
+
+    </section>
+
+    <!-- SEARCH & SELECTION -->
+
+    <section class="selection-panel-card">
+
+      <div class="search-wrapper">
+
+        <div class="search-field">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" id="target-search" placeholder="Search company code or name..." autocomplete="off">
+        </div>
+
+        <div id="search-results" class="search-results" hidden></div>
+
+      </div>
+
+      <div class="selection-guide">
+        <span class="material-symbols-outlined">explore</span>
+        <p>Select a request to view its real-time delivery progress.</p>
+      </div>
+
+    </section>
+
+    <!-- TRACKING TIMELINE -->
+
+    <section class="timeline-card">
+
+      <div class="timeline-top">
+
+        <h2>
+          Processing Timeline
+        </h2>
+
+        <span class="timeline-badge">
+          Live Status
+        </span>
+
+      </div>
+
+      <!-- TIMELINE -->
+
+      <div class="timeline">
+
+        <!-- LINE -->
+
+        <div class="timeline-line"></div>
+
+        <div class="timeline-progress"></div>
+
+        <!-- STEP 1 -->
+
+        <div class="timeline-step">
+
+          <div class="step-icon">
+            <span class="material-symbols-outlined">check</span>
+          </div>
+
+          <h3>Request Received</h3>
+          <p>Pending</p>
+
+        </div>
+
+        <!-- STEP 2 -->
+
+        <div class="timeline-step">
+
+          <div class="step-icon">
+            <span class="material-symbols-outlined">analytics</span>
+          </div>
+
+          <h3>Data Analysis</h3>
+          <p>Pending</p>
+
+        </div>
+
+        <!-- STEP 3 -->
+
+        <div class="timeline-step">
+
+          <div class="step-icon">
+            <span class="material-symbols-outlined">description</span>
+          </div>
+
+          <h3>Report Completed</h3>
+          <p>Pending</p>
+
+        </div>
+
+        <!-- STEP 4 -->
+
+        <div class="timeline-step">
+
+          <div class="step-icon">
+            <span class="material-symbols-outlined">local_shipping</span>
+          </div>
+
+          <h3>Delivered</h3>
+          <p>Pending</p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- INFO GRID -->
+
+    <section class="tracking-grid">
+
+      <!-- REPORT INFO -->
+
+      <div class="grid-card">
+<div class="card-title">
+  <span class="material-symbols-outlined">description</span>
+  <h2>Report Metadata</h2>
+  <a id="metadata-download-btn" class="metadata-download-btn" href="#" aria-label="Download report" title="Download report" hidden>
+    <span class="material-symbols-outlined">download</span>
+  </a>
+</div>
+
+        <div class="meta-grid">
+
+          <div>
+            <label>REPORT ID</label>
+            <h3 id="user-request-id">No request selected</h3>
+          </div>
+
+          <div>
+            <label>TARGET COMPANY</label>
+            <h3 id="user-target-company">Select a request</h3>
+          </div>
+
+          <div>
+            <label>COMPANY CODE</label>
+            <h3 id="user-target-code">N/A</h3>
+          </div>
+
+          <div>
+            <label>REQUESTOR</label>
+            <h3 id="user-client-name">Choose a report from the list.</h3>
+          </div>
+
+    
+
+        </div>
+
+      </div>
+
+      <!-- MOTIVATIONAL/ADVERTISING CARD -->
+
+      <div class="grid-card security-card">
+        <div class="security-icon">
+          <span class="material-symbols-outlined">emoji_objects</span>
+        </div>
+        <h2 style="color: black;">Lets Bring Clarity to Your Next Decision</h2>
+        <div class="motivation-list" style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+          <div class="motivation-item" style="display: flex; align-items: flex-start; gap: 8px;">
+            <span class="material-symbols-outlined" style="color: #ef4444; font-size: 18px; margin-top: 1px;">check_circle</span>
+            <span style="color: #667394; font-size: 13.5px; font-weight: 600; line-height: 1.5;">Better Customer Selection & Stronger Cash Visibility</span>
+          </div>
+          <div class="motivation-item" style="display: flex; align-items: flex-start; gap: 8px;">
+            <span class="material-symbols-outlined" style="color: #ef4444; font-size: 18px; margin-top: 1px;">check_circle</span>
+            <span style="color: #667394; font-size: 13.5px; font-weight: 600; line-height: 1.5;">Building robust risk assessment frameworks.</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    </div>
+  </main>
+
+  <!-- JAVASCRIPT -->
+
+  <script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+  <script src="/static/js/tracking.js?v=20260619-cardfix-v1"></script>
+
+<footer style="padding: 24px; text-align: center; margin-top: 40px; border-top: 1px solid #edf1f7; display: flex; justify-content: center; align-items: center; gap: 20px;">
+  <span style="color: #94a3b8; font-size: 13px;">© 2026 CRMpro. All rights reserved.</span>
+  <a href="/disclaimer" style="color: #94a3b8; text-decoration: none; font-weight: 400; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.color='#64748b'; this.style.textDecoration='underline'" onmouseout="this.style.color='#94a3b8'; this.style.textDecoration='none'">Disclaimer</a>
+</footer>
+</body>
+
+</html>

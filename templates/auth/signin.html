@@ -1,0 +1,394 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CRMpro | Secure Executive Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            color: #1c1917;
+            line-height: 1.5;
+        }
+
+        /* 1.2s Fade-In Sequence Rules */
+        @keyframes customFadeIn {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.98) translateY(20px); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+
+        .animate-premium-fade {
+            animation: customFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Grid Pattern Overlay */
+        .bg-financial-grid {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(255, 49, 49, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 49, 49, 0.03) 1px, transparent 1px);
+        }
+
+        /* Input Focus Transitions */
+        input {
+            transition: all 0.25s ease !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        input:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px -2px rgba(255, 49, 49, 0.08) !important;
+        }
+
+        /* Button Interaction Styles */
+        button[type="submit"] {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            letter-spacing: 0.01em;
+        }
+
+        button[type="submit"]:hover {
+            box-shadow: 0 12px 20px -8px rgba(255, 49, 49, 0.4) !important;
+            transform: translateY(-1px);
+            filter: brightness(110%);
+        }
+
+        /* Typography Adjustments */
+        h1, h2, h3 {
+            letter-spacing: -0.02em;
+            color: #1c1917;
+        }
+
+        p {
+            color: #57534e;
+        }
+
+        /* Scrollbar styling for forms overrunning mobile views */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 49, 49, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 49, 49, 0.4);
+        }
+    
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+</style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#926e6a",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "surface-bright": "#fdfbfc",
+                        "primary": "#ff3131",
+                        "on-background": "#1c1917",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#66768d",
+                        "on-secondary-fixed": "#131b2e",
+                        "on-tertiary-fixed-variant": "#38485d",
+                        "on-secondary": "#ffffff",
+                        "background": "#ffffff",
+                        "tertiary-fixed-dim": "#b7c8e1",
+                        "on-surface-variant": "#5e3f3c",
+                        "surface-tint": "#ff3131",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#d3e4fe",
+                        "on-tertiary-fixed": "#0b1c30",
+                        "on-surface": "#1c1917",
+                        "on-secondary-container": "#5c647a",
+                        "surface-container-low": "#fdfbfc",
+                        "secondary": "#57534e",
+                        "on-tertiary-container": "#fdfcff",
+                        "on-primary-fixed-variant": "#93000c",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#4d5d73",
+                        "secondary-fixed": "#dae2fd",
+                        "secondary-container": "#dae2fd",
+                        "surface-container-highest": "#e6e1e0",
+                        "on-error": "#ffffff",
+                        "surface": "#fdfbfc",
+                        "inverse-primary": "#ffb4ab",
+                        "surface-variant": "#e6e1e0",
+                        "surface-dim": "#e6e1e0",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "on-primary-container": "#fffbff",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#f5f5f4",
+                        "surface-container": "#f5f5f4",
+                        "primary-container": "#ff3131",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "on-primary-fixed": "#410002",
+                        "surface-container-high": "#e6e1e0",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#ffdad6",
+                        "outline-variant": "#e7bcb8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "stack-md": "16px",
+                        "stack-sm": "8px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "stack-lg": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600", "letterSpacing": "-0.01em"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-gradient-to-tr from-stone-50 via-red-50/10 to-stone-50 text-stone-900 h-screen max-h-screen min-h-screen flex flex-col overflow-hidden relative selection:bg-red-200">
+
+<!-- TopAppBar -->
+<header class="bg-white/80 backdrop-blur-md border-b border-red-100/50 flex-none z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop h-16 max-w-[1280px] mx-auto">
+<div class="flex items-center gap-unit">
+<img alt="CRMpro Logo" class="h-14 w-auto" src="/static/images/crmlogo.jpeg">
+</div>
+<a class="bg-primary text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer transition-all duration-200 hover:brightness-110 active:scale-95 shadow-sm shadow-primary/20" href="/signup">
+                Sign Up
+            </a>
+</div>
+</header>
+
+<!-- Main Content Area - Strict Layout Constraints Enforced -->
+<main class="flex-grow flex items-center justify-center p-4 md:p-8 overflow-hidden relative z-10">
+<div class="w-full max-w-[1200px] h-full max-h-[760px] bg-white/70 backdrop-blur-xl rounded-[28px] overflow-hidden shadow-[0_32px_64px_-16px_rgba(220,38,38,0.08)] border border-white/60 grid grid-cols-1 lg:grid-cols-12 items-stretch animate-premium-fade bg-financial-grid">
+
+  <!-- Left Side: Premium Brand & Editorial Content -->
+  <div class="lg:col-span-6 
+            bg-gradient-to-br from-red-100/50 via-white/80 to-red-100/50 
+            p-10 lg:p-14 flex flex-col justify-between relative overflow-hidden border-r border-red-100/40"> <!-- Sophisticated Abstract Blobs -->
+    <div class="absolute -top-16 -left-16 w-80 h-80 bg-red-400/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-red-400/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/4 right-8 w-48 h-48 border border-red-500/5 rounded-full pointer-events-none"></div>
+    
+    <!-- Top Brand Section -->
+    <div class="relative z-10 flex flex-col my-auto gap-5">
+      <div>
+        <div class="flex items-center gap-1 mb-2">
+          <svg class="h-10 w-10 text-stone-900" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 3.79-2.53 7.34-6 8.35-3.47-1.01-6-4.56-6-8.35V6.43l6-2.25zM10.5 15.5l-3.5-3.5 1.41-1.41 2.09 2.08 5.09-5.09 1.41 1.42-6.5 6.5z"/>
+          </svg>
+          <p id="brand-title" class="text-red-600 font-extrabold text-[38px] tracking-tight leading-none">TrustShield 360</p>
+        </div>
+        <p class="text-stone-600 text-lg leading-snug font-medium">
+          Smarter Credit Decisions <strong class="font-extrabold text-red-600">Start Here.</strong>
+        </p>
+      </div>
+      
+      <!-- Thick red brand divider line -->
+      <div class="w-16 h-1 bg-red-600 rounded-full"></div>
+      
+      <span class="text-red-700/80 font-bold text-[15px] uppercase tracking-widest block font-mono">Financial Health & Credit Risk Intelligence</span>
+      
+      <h1 class="text-stone-900 font-extrabold text-[28px] leading-tight">
+        Built by Finance Professionals for<br>
+        <span class="text-red-600  font-bold text-[27px]">Business Decision-Makers</span>
+      </h1>
+    </div>
+    
+    <!-- Tagline block at the bottom -->
+    <div class="relative z-10 border-l-4 border-red-600 pl-5 py-3 
+            bg-gradient-to-r from-red-100/100 to-white/50 
+            backdrop-blur-sm rounded-r-xl shadow-sm border border-red-100/50 mt-3">
+       <p class="text-stone-700 font-semibold italic text-[16px] leading-relaxed">
+        We don't just recover money.<br>
+        <span class="text-red-600 not-italic font-extrabold">We restore financial control.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Side: Login Form (Wrapped in a smart inner-scroll system) -->
+  <div class="lg:col-span-6 bg-white/60 backdrop-blur-md p-8 lg:p-12 flex flex-col justify-center overflow-y-auto max-h-full">
+    <div class="w-full max-w-[420px] mx-auto">
+      <div class="mb-6 text-left">
+        <h2 class="text-stone-900 font-bold text-2xl tracking-tight mb-1">Welcome Back</h2>
+        <p class="text-stone-500 text-xs">Authorized access only. Enter your credentials.</p>
+      </div>
+
+      {% if error %}
+      <div class="mb-4 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-xs font-semibold text-red-700 shadow-sm">
+        {{ error }}
+      </div>
+      {% endif %}
+      {% if request.args.get('message') %}
+      <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-semibold text-emerald-700 shadow-sm">
+        {{ request.args.get('message') }}
+      </div>
+      {% endif %}
+
+      <form action="/signin" class="flex flex-col gap-4" method="post">
+        <!-- User Name Field -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-[10px] text-stone-600 uppercase tracking-wider" for="username">User Name</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10" style="font-size: 18px;">person</span>
+            <input autocomplete="username" class="w-full pl-11 pr-4 py-2.5 bg-white/90 border border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/5 rounded-xl text-sm transition-all outline-none" id="username" name="username" placeholder="j.smith" required type="text">
+          </div>
+        </div>
+
+        <!-- Email ID Field -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-[10px] text-stone-600 uppercase tracking-wider" for="email">Email ID</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10" style="font-size: 18px;">mail</span>
+            <input autocomplete="email" class="w-full pl-11 pr-4 py-2.5 bg-white/90 border border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/5 rounded-xl text-sm transition-all outline-none" id="email" name="email" placeholder="name@company.com" required type="email" value="{{ form_data.email if form_data else '' }}">
+          </div>
+        </div>
+
+        <!-- Company Name Field -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-[10px] text-stone-600 uppercase tracking-wider" for="company">Company Name</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10" style="font-size: 18px;">domain</span>
+            <input autocomplete="organization" class="w-full pl-11 pr-4 py-2.5 bg-white/90 border border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/5 rounded-xl text-sm transition-all outline-none" id="company" name="company" placeholder="Corporate ID" type="text" value="{{ form_data.company if form_data else '' }}">
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center">
+            <label class="block font-bold text-[10px] text-stone-600 uppercase tracking-wider" for="password">Password</label>
+            <a class="text-red-600 font-semibold text-[11px] hover:underline" href="/forgot-password">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10" style="font-size: 18px;">lock</span>
+            <input autocomplete="current-password" class="w-full pl-11 pr-11 py-2.5 bg-white/90 border border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/5 rounded-xl text-sm transition-all outline-none" id="password" name="password" placeholder="Password" required type="password">
+            <button type="button" id="toggle-password" class="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-red-600 transition-colors z-10">
+              <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="w-full mt-3 py-3 bg-red-600 text-white font-bold text-sm rounded-xl shadow-md shadow-red-600/10 hover:shadow-red-600/20 active:scale-[0.99] transition-all duration-200 flex justify-center items-center gap-2" type="submit">
+          Sign In
+          <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+      </form>
+
+      <!-- Alternate Portal Switcher -->
+      <div class="mt-6 pt-4 border-t border-stone-100 text-center flex flex-row justify-center items-center gap-3">
+        <a class="text-indigo-600 font-semibold text-xs hover:text-red-700 transition-colors" href="/admin-signin">
+          Admin Portal
+        </a>
+        <span class="text-stone-300 text-xs">|</span>
+        <a class="text-red-600 font-semibold text-xs hover:text-indigo-700 transition-colors" href="/employee-signin">
+          Employee Portal
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-white/60 backdrop-blur-md border-t border-stone-100 flex-none z-50">
+<div class="flex flex-col md:flex-row justify-between items-center w-full py-4 px-margin-desktop max-w-[1280px] mx-auto">
+<div class="flex items-center">
+<p class="text-stone-500 text-xs">© 2026 CRMpro. All rights reserved.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-2 md:mt-0">
+<a class="text-stone-500 text-xs transition-colors duration-150 hover:text-red-600" href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+<a class="text-stone-500 text-xs transition-colors duration-150 hover:text-red-600" href="/disclaimer">Disclaimer</a>
+<a class="text-stone-500 text-xs transition-colors duration-150 hover:text-red-600" href="/faq">FAQ</a>
+<a class="text-stone-500 text-xs transition-colors duration-150 hover:text-red-600" href="/about" target="_blank" rel="noopener noreferrer">About Us</a>
+<a class="text-stone-500 text-xs transition-colors duration-150 hover:text-red-600" href="/contact" target="_blank" rel="noopener noreferrer">Contact Support</a>
+</div>
+</div>
+</footer>
+
+<!-- Soft Global Light Gradients -->
+<div class="absolute inset-0 pointer-events-none z-0 opacity-40 overflow-hidden">
+<div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full bg-gradient-to-br from-red-500/10 to-transparent blur-[120px]"></div>
+<div class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-red-500/10 to-transparent blur-[100px]"></div>
+</div>
+
+<script>
+    // Micro-interaction for changing label text weights/colors when focused
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.parentElement.parentElement.querySelector('label');
+            if (label) {
+                label.classList.add('text-red-600');
+                label.classList.remove('text-stone-600');
+            }
+        });
+        input.addEventListener('blur', () => {
+            const label = input.parentElement.parentElement.querySelector('label');
+            if (label) {
+                label.classList.remove('text-red-600');
+                label.classList.add('text-stone-600');
+            }
+        });
+    });
+
+    // Password Visibility Toggle Logic
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) {
+                icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+            }
+        });
+    }
+
+
+</script>
+</body></html>

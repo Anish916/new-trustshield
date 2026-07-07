@@ -1,0 +1,14 @@
+/* Prevent container compression on sidebar space */
+    .account-page-container {
+      margin-left: 260px;
+      padding: 40px;
+      min-height: 100vh;
+      background-color: #f8fafc;
+    }
+    
+    @media (max-width: 990px) {
+      .account-page-container {
+        margin-left: 0;
+        padding: 20px;
+      }
+    }

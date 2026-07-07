@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="/static/js/page-loader.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits History | CRMpro</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+<link rel="stylesheet" href="/static/css/request.css?v=20260619-darknavbar-v2">
+<link rel="stylesheet" href="/static/css/admin/pagination.css">
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+
+<style>
+.credits-container {
+  flex: 1;
+  overflow-y: auto;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  padding: 40px;
+  margin-left: 260px;
+}
+
+.credits-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 30px;
+  padding: 20px 22px;
+  background: linear-gradient(160deg, #dc3d3d 0%, #d92845 100%);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.header-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.credits-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.credits-subtitle {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 5px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: #dc2626;
+  box-shadow: 0 4px 12px rgba(220,38,38,0.1);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: #dc2626;
+  margin-bottom: 8px;
+}
+
+.stat-note {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.spending-card, .transactions-card {
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.card-header {
+  padding: 20px;
+  border-bottom: 1.5px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: auto;
+}
+
+.transactions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid rgba(196, 30, 30, 0.25);
+  border-left: 1px solid rgba(196, 30, 30, 0.25);
+}
+
+.transactions-table tbody tr {
+  background-color: #ffffff;
+}
+
+.transactions-table th {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background-color: #DA3340 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid rgba(196, 30, 30, 0.25);
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.transactions-table td {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(196, 30, 30, 0.25);
+  border-right: 1px solid rgba(196, 30, 30, 0.25);
+  text-align: left;
+  color: #263658;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.transactions-table tbody tr:last-child td { border-bottom: none; }
+.transactions-table tbody tr:hover { background: #fafafa; }
+
+.tx-date {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.tx-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tx-type-used {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tx-type-added {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tx-id {
+  font-family: 'Courier New', monospace;
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.tx-credit-positive {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.tx-credit-negative {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-btn:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.filter-btn.active {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+}
+</style>
+</head>
+<body data-theme="user">
+<div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+
+<div class="credits-container">
+  <div class="credits-header">
+    <div class="header-wrap">
+      <div>
+        <div class="credits-title">Credits History</div>
+        <div class="credits-subtitle">View and analyze your credit usage and transactions</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Current Balance</div>
+      <div class="stat-value">{{ credit_balance }}</div>
+      <div class="stat-note">Available credits</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value" style="color: #0f172a;">{{ total_spent }}</div>
+      <div class="stat-note">Credits used</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Transactions</div>
+      <div class="stat-value" style="color: #0f172a;">{{ transactions | length }}</div>
+      <div class="stat-note">Total history</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Transaction History (Full Width) -->
+    <div class="transactions-card" style="grid-column: 1 / -1;">
+      <div class="card-header">
+        <div class="card-title">All Transactions</div>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="deduction">Used Credits</button>
+          <button class="filter-btn" data-filter="addition">Added Credits</button>
+        </div>
+      </div>
+      
+      <div style="overflow-x: auto;">
+        <table class="transactions-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>ID</th>
+              <th>Description</th>
+              <th style="text-align: right;">Credits</th>
+              <th style="text-align: right;">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody">
+            {% if transactions %}
+              {% for tx in transactions %}
+              <tr class="tx-row" data-type="{% if tx.get('transaction_type') == 'deduction' %}deduction{% else %}addition{% endif %}">
+                <td class="tx-date">{{ tx.get('created_at', '') | replace('T', ' ') | truncate(16, True, '') }}</td>
+                <td>
+                  <span class="tx-type-badge {% if tx.get('transaction_type') == 'deduction' %}tx-type-used{% else %}tx-type-added{% endif %}">
+                    {{ 'Used' if tx.get('transaction_type') == 'deduction' else 'Added' }}
+                  </span>
+                </td>
+                <td class="tx-id">
+                  {% if tx.get('transaction_type') == 'deduction' %}
+                    #{{ tx.get('request_id', tx.get('transaction_id', 'N/A')) }}
+                  {% else %}
+                    #{{ tx.get('transaction_id', tx.get('request_id', 'N/A')) }}
+                  {% endif %}
+                </td>
+                <td style="color: #64748b; font-size: 12px;">
+                  {{ tx.get('description', '') or ('Request processed' if tx.get('transaction_type') == 'deduction' else 'Credits added by ' ~ (tx.get('admin', 'System'))) }}
+                </td>
+                <td style="text-align: right;">
+                  <span class="{% if tx.get('transaction_type') == 'deduction' %}tx-credit-negative{% else %}tx-credit-positive{% endif %}">
+                    {% if tx.get('transaction_type') == 'deduction' %}
+                      -{{ tx.get('credits_deducted', 0) }}
+                    {% else %}
+                      +{{ tx.get('credits_added', 0) }}
+                    {% endif %}
+                  </span>
+                </td>
+                <td style="text-align: right; font-weight: 700;">{{ tx.get('available_balance', 0) }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="empty-state">No transactions yet</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <div id="credits-pagination-footer"></div>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const txRows = document.querySelectorAll('.tx-row');
+  
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      txRows.forEach(row => {
+        const type = row.dataset.type;
+        if (filter === 'all' || type === filter) {
+          row.hidden = false;
+          row.style.display = '';
+        } else {
+          row.hidden = true;
+          row.style.display = 'none';
+        }
+      });
+      
+      if (window.creditsPagination) {
+        window.creditsPagination.currentPage = 1;
+        window.creditsPagination.update();
+      }
+    });
+  });
+});
+</script>
+</div>
+
+<script src="/static/js/admin/pagination.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.initTablePagination) {
+    window.creditsPagination = window.initTablePagination({
+      tableBodyId: "transactions-tbody",
+      footerContainerId: "credits-pagination-footer",
+      itemsPerPage: 10
+    });
+  }
+});
+</script>
+<script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+</body>
+</html>

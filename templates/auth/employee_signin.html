@@ -1,0 +1,337 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CRMpro | Data Analyst Workspace Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        color: #1c1917;
+        line-height: 1.5;
+    }
+
+    /* Animations */
+    @keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.98) translateY(12px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes floatUp {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-16px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .animate-fade-in {
+        animation: fadeInScale 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-float {
+        animation: floatUp 3.5s ease-in-out infinite;
+    }
+    .step-item {
+        animation: slideInLeft 0.5s ease forwards;
+        opacity: 0;
+    }
+    .step-item:nth-child(1) { animation-delay: 0.15s; }
+    .step-item:nth-child(2) { animation-delay: 0.3s; }
+    .step-item:nth-child(3) { animation-delay: 0.45s; }
+
+    /* Input Focus Refinements */
+    input {
+        transition: all 0.25s ease !important;
+        font-family: 'Inter', sans-serif !important;
+    }
+    input:focus {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.08) !important;
+    }
+
+    /* Button Hover */
+    button[type="submit"] {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        letter-spacing: 0.01em;
+    }
+    button[type="submit"]:hover {
+        box-shadow: 0 12px 24px -8px rgba(239, 68, 68, 0.35) !important;
+        transform: translateY(-1px);
+        filter: brightness(108%);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #fff5f5; }
+    ::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+
+    /* Step list */
+    .step-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #fca5a5;
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+    .step-dot.active {
+        background: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 38, 0.2);
+    }
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "primary": "#ef4444",
+                    "primary-light": "#fca5a5",
+                    "on-primary": "#ffffff",
+                    "background": "#ffffff",
+                    "surface": "#fdfbfc",
+                    "on-surface": "#1c1917",
+                    "outline": "#fecaca",
+                    "surface-container": "#fff5f5"
+                },
+                "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+                },
+                "spacing": {
+                    "unit": "8px",
+                    "stack-md": "16px",
+                    "stack-sm": "8px",
+                    "margin-desktop": "40px",
+                    "container-max": "1280px",
+                    "margin-mobile": "16px",
+                    "stack-lg": "32px",
+                    "gutter": "24px"
+                }
+            }
+        }
+    }
+</script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-red-50/15 text-stone-900 min-h-screen flex flex-col">
+
+<!-- TopAppBar -->
+<header class="bg-white/95 backdrop-blur-md border-b border-red-100 sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop h-20 max-w-[1280px] mx-auto">
+  <div class="flex items-center gap-3">
+    <img alt="CRMpro Logo" class="h-14 w-auto" src="/static/images/crmlogo.jpeg">
+    <span class="ml-2 text-xs font-bold uppercase tracking-widest text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-full">Employee Portal</span>
+  </div>
+  <a class="bg-white text-red-700 border border-red-200 font-semibold px-6 py-2.5 rounded-xl cursor-pointer transition-all duration-200 hover:bg-red-50 active:scale-95 shadow-sm" href="/signin">
+    Executive Login
+  </a>
+</div>
+</header>
+
+<!-- Main Content Area -->
+<main class="flex-grow flex items-center justify-center py-12 px-margin-mobile flex-1">
+<div class="w-full max-w-[1280px] mx-auto bg-white rounded-[32px] overflow-hidden shadow-[0_24px_60px_-15px_rgba(239,68,68,0.12)] border border-red-100 grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[720px] animate-fade-in">
+
+  <!-- Left Side: Employee Brand Panel (white with red accents) -->
+  <div class="lg:col-span-6 bg-gradient-to-br from-white via-red-50/30 to-red-50/60 p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden border-r border-red-100/60">
+    <!-- Decorative abstract elements -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-red-200/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-red-200/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/3 right-10 w-64 h-64 border border-red-200/25 rounded-full pointer-events-none"></div>
+    <div class="absolute bottom-1/3 left-10 w-48 h-48 border-2 border-red-100/20 rounded-full pointer-events-none"></div>
+
+    <div class="relative z-10 flex-grow flex flex-col justify-center my-auto">
+      <!-- Top branding -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="animate-float w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/25">
+            <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1">work</span>
+          </div>
+          <div>
+            <p class="text-red-500 text-xs font-mono uppercase tracking-widest">Analyst Task Desk</p>
+            <p class="text-stone-900 font-extrabold text-xl tracking-tight">Data Analyst Workspace</p>
+          </div>
+        </div>
+
+        <div class="w-16 h-1.5 bg-red-500 mb-6 rounded-full"></div>
+
+        <h1 class="text-stone-900 font-extrabold text-[42px] leading-tight mb-8">
+          When People and <span class="text-red-600">CRMpro</span> connects,<br>
+          <span class="text-stone-900 font-extrabold">great things happens.</span>
+        </h1>
+      </div>
+
+      <!-- Handshake Image -->
+      <div class="relative mb-12 flex flex-col items-center justify-center">
+        <div class="relative rounded-3xl overflow-hidden border border-red-100 shadow-[0_12px_40px_-10px_rgba(239,68,68,0.18)] bg-white/80 backdrop-blur-sm p-2" style="max-width:550px;width:100%;">
+          <img
+            src="/static/images/handshake.png"
+            alt="Professional handshake representing trusted business partnerships"
+            class="w-full h-auto rounded-2xl object-cover"
+            style="max-height:380px;object-position:center;"
+          >
+          <div class="absolute bottom-4 left-4 right-4">
+            <span class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur border border-red-100 text-red-700 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm">
+              <span class="material-symbols-outlined" style="font-size:13px;font-variation-settings:'FILL' 1;">verified</span>
+              Trusted Operations Network
+            </span>
+          </div>
+        </div>
+        <p class="mt-6 text-red-600 font-bold text-xs tracking-widest text-center uppercase whitespace-nowrap">
+          Smarter Decisions. Smarter Collections. Smarter Growth.
+        </p>
+      </div>
+
+      </div>
+
+    <!-- Bottom tagline block -->
+    <div class="relative z-10 mt-10 border-l-4 border-red-500 pl-5 py-3 bg-white/70 rounded-r-2xl shadow-sm">
+      <p class="text-stone-700 font-semibold text-sm italic leading-relaxed">
+        Precision in every task.<br>
+        <span class="text-red-600 not-italic font-extrabold">Excellence in every report.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Side: Login Form -->
+  <div class="lg:col-span-6 bg-white p-12 lg:p-20 flex flex-col justify-center">
+    <div class="w-full">
+      <div class="mb-10 text-left">
+        <span class="inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-1.5 text-red-600 font-semibold text-xs tracking-wider uppercase mb-4 border border-red-200">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1">badge</span>
+          Employee Portal
+        </span>
+        <h2 class="text-stone-900 font-bold text-[32px] tracking-tight mb-2 leading-none">Analyst Login</h2>
+        <p class="text-stone-500 text-sm">Please sign in with your corporate employee credentials to access your workspace.</p>
+      </div>
+
+      {% if error %}
+      <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700 shadow-sm">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form action="/employee-signin" class="flex flex-col gap-5" method="post">
+        <!-- Employee ID Field -->
+        <div class="space-y-2">
+          <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="employee-id">Employee ID</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10">badge</span>
+            <input class="w-full pl-12 pr-4 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="employee-id" name="employee_id" placeholder="EMP-1001 or EMP-1002" required type="text" value="{{ form_data.employee_id if form_data else '' }}">
+          </div>
+        </div>
+
+        <!-- Work Email Field -->
+        <div class="space-y-2">
+          <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="email">Work Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10">mail</span>
+            <input class="w-full pl-12 pr-4 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="email" name="email" placeholder="name@crmpro.local" required type="email" value="{{ form_data.email if form_data else '' }}">
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="block font-bold text-xs text-stone-700 uppercase tracking-wider" for="password">Password</label>
+            <a class="text-red-600 font-semibold text-xs hover:underline" href="#">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10">lock</span>
+            <input class="w-full pl-12 pr-11 py-3.5 bg-white border border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/10 rounded-2xl text-sm transition-all outline-none placeholder-stone-400" id="password" name="password" placeholder="Password" required type="password">
+            <button type="button" id="toggle-password" class="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-red-600 transition-colors z-10">
+              <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember me -->
+        <div class="flex items-center gap-3">
+          <input class="w-4 h-4 rounded border-red-300 text-red-600 focus:ring-red-500/20" id="remember" name="remember" type="checkbox">
+          <label class="text-sm text-stone-500 cursor-pointer" for="remember">Keep me signed in on this device</label>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="w-full mt-4 py-4 bg-red-600 text-white font-bold text-base rounded-2xl shadow-lg shadow-red-600/15 hover:shadow-red-600/30 active:scale-[0.98] transition-all duration-200 flex justify-center items-center gap-2" type="submit">
+          <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1">login</span>
+          Access My Workspace
+        </button>
+      </form>
+
+      <div class="mt-8 pt-6 border-t border-red-100 text-center flex flex-col gap-2">
+        <p class="font-medium text-sm text-stone-500">
+          Looking for Admin gateway? <a class="text-red-600 font-semibold hover:text-red-700 hover:underline transition-colors" href="/admin-signin">Go to Admin Sign In</a>
+        </p>
+        <p class="font-medium text-sm text-stone-500">
+          Executive login? <a class="text-red-600 font-semibold hover:text-red-700 hover:underline transition-colors" href="/signin">Go to User Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+<script>
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) {
+                icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+            }
+        });
+    }
+</script>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-red-50 mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full py-5 px-margin-desktop max-w-[1280px] mx-auto">
+  <p class="text-stone-500 text-sm">© 2026 CRMpro. Operations logs are active.</p>
+  <div class="flex flex-wrap justify-center gap-gutter mt-4 md:mt-0">
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/disclaimer">Disclaimer</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/faq">FAQ</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/about" target="_blank" rel="noopener noreferrer">About Us</a>
+    <a class="text-stone-500 text-sm transition-colors duration-150 hover:text-red-600" href="/contact" target="_blank" rel="noopener noreferrer">Contact Support</a>
+  </div>
+</div>
+</footer>
+
+<!-- Background Decorative Elements -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-35 overflow-hidden">
+  <div class="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] rounded-full bg-red-400/8 blur-[100px]"></div>
+  <div class="absolute bottom-[-10%] left-[-5%] w-[300px] h-[300px] rounded-full bg-red-400/8 blur-[80px]"></div>
+</div>
+
+<script>
+    // Micro-interaction for input focus
+    document.querySelectorAll('input[type!="checkbox"]').forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            if (label) label.classList.add('text-red-600');
+        });
+        input.addEventListener('blur', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            if (label) label.classList.remove('text-red-600');
+        });
+    });
+</script>
+</body></html>

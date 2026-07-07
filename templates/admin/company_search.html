@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Company Individual performance | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<script src="/static/js/admin/pagination.js"></script>
+<style>
+    .company-card {
+        transition: all 0.2s;
+        border: 1px solid #e2e8f0;
+    }
+    .company-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        border-color: #ef4444;
+    }
+</style>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a class="active" href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main flex flex-col h-screen overflow-hidden bg-slate-50">
+<div class="flex-1 overflow-y-auto p-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-900">Company Individual performance</h1>
+        <p class="text-slate-500">Search and view deep insights for any client company.</p>
+    </header>
+
+    <div class="max-w-4xl mx-auto">
+        <div class="relative mb-10">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+            <input type="text" id="company-search" placeholder="Search by company name, email or username..." class="w-full pl-12 pr-4 py-4 rounded-xl border-slate-200 shadow-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 text-lg">
+        </div>
+
+        <div id="company-results" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for user in users %}
+            <a href="/admin-company/{{ user.email }}" class="company-card p-5 bg-white rounded-xl flex items-center gap-4 group" data-search="{{ user.username }} {{ user.company }} {{ user.email }}">
+                <div class="text-xs font-bold text-slate-400 font-mono pl-1">
+                    #{{ loop.index }}
+                </div>
+                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xl group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                    {{ user.company[:1] if user.company else user.username[:1] }}
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-slate-900">{{ user.company }}</h3>
+                    <p class="text-sm text-slate-500">{{ user.username }} · {{ user.email }}</p>
+                </div>
+                <div class="text-right">
+                    <span class="block text-sm text-slate-900">{{ user.credit_balance }}</span>
+                    <span class="text-[10px] uppercase text-slate-400">Credits</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-300 group-hover:text-red-500 transition-colors">chevron_right</span>
+            </a>
+            {% endfor %}
+        </div>
+        <div id="company-search-pagination-footer" class="mt-4"></div>
+
+        <div id="empty-state" class="hidden text-center py-20">
+            <span class="material-symbols-outlined text-6xl text-slate-200">search_off</span>
+            <p class="mt-4 text-slate-500">No companies found matching your search.</p>
+        </div>
+    </div>
+</div>
+</main>
+
+<script>
+    document.getElementById('company-search').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.company-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const searchData = card.getAttribute('data-search').toLowerCase();
+            if (searchData.includes(term)) {
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.getElementById('empty-state').style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+
+    // Initialize Pagination
+    window.initTablePagination({
+        tableBodyId: "company-results",
+        footerContainerId: "company-search-pagination-footer",
+        rowSelector: ".company-card",
+        itemsPerPage: 10
+    });
+</script>
+
+</body>
+</html>
+
+

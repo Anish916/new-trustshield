@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>FAQ | CRMpro</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400&display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#ff3131',
+                }
+            }
+        }
+    };
+</script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .content-box h1 { font-size: 2.25rem; color: #ff3131; margin-top: 0; margin-bottom: 2rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th { text-align: left; background-color: #fef2f2; color: #b91c1c; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; }
+    th, td { padding: 1rem; border-bottom: 1px solid #fee2e2; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 600; color: #1a1a1a; width: 35%; }
+    td:last-child { color: #4b5563; line-height: 1.6; }
+    .note { font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem; font-weight: 400; }
+</style>
+</head>
+<body class="bg-red-50/20 text-stone-900 min-h-screen flex flex-col">
+<header class="bg-white/95 backdrop-blur-md border-b border-red-100 sticky top-0 z-50">
+    <div class="h-20 max-w-[1280px] mx-auto px-6 md:px-10 flex items-center justify-between">
+        <a href="/">
+            <img alt="CRMpro Logo" class="h-14 w-auto object-contain" src="/static/images/crmlogo.jpeg">
+        </a>
+    </div>
+</header>
+<main class="flex-1 max-w-5xl mx-auto w-full px-6 py-12">
+    <div class="bg-white border border-red-100 rounded-3xl p-8 md:p-12 shadow-[0_24px_60px_-15px_rgba(239,68,68,0.1)]">
+        <h1>FAQ</h1>
+        <div class="overflow-x-auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ratio</th>
+                        <th>Definition</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Revenue Growth</td>
+                        <td>Year Over Year Growth in Revenues (excluding Other Income)</td>
+                    </tr>
+                    <tr>
+                        <td>EBITDA Margin</td>
+                        <td>Operating Profit (EBITDA) / Revenues (excluding Other Income)</td>
+                    </tr>
+                    <tr>
+                        <td>Net Margin</td>
+                        <td>Net Profit / Revenues (excluding Other Income)</td>
+                    </tr>
+                    <tr>
+                        <td>Return on Equity</td>
+                        <td>Net Profit / Total Equity</td>
+                    </tr>
+                    <tr>
+                        <td>Debt / Equity</td>
+                        <td>
+                            (Long Term Borrowings + Short Term Borrowings) / Total Equity
+                            <div class="note">Note: Not adjusted for Current Maturities Of Long Term Debt which is part of Other Current Liabilities.</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Inventory / Sales (Days)</td>
+                        <td>(Inventory / Revenues excluding Other Income) * 365</td>
+                    </tr>
+                    <tr>
+                        <td>Debtors / Sales (Days)</td>
+                        <td>(Debtors / Revenues excluding Other Income) * 365</td>
+                    </tr>
+                    <tr>
+                        <td>Payables / Sales (Days)</td>
+                        <td>(Trade Payables / Revenues excluding Other Income) * 365</td>
+                    </tr>
+                    <tr>
+                        <td>Cash Conversion Cycle (Days)</td>
+                        <td>(Inventory Holding Days + Debtors Days Outstanding) - Trade Payable Days</td>
+                    </tr>
+                    <tr>
+                        <td>Sales / Net Fixed Assets</td>
+                        <td>Revenues excluding Other Income / Net Fixed Assets</td>
+                    </tr>
+                    <tr>
+                        <td>Current Ratio</td>
+                        <td>(Total Current assets) / (Total Current Liabilities)</td>
+                    </tr>
+                    <tr>
+                        <td>Quick Ratio</td>
+                        <td>(Total Current Assets - Inventories) / (Total Current Liabilities)</td>
+                    </tr>
+                    <tr>
+                        <td>Gross Profit Margin(%)</td>
+                        <td>[(Net Revenue) - (Cost of Materials Consumed + Purchases of Stock-in-trade + Changes in Inventories or Finished Goods)]/ (Net Revenue)</td>
+                    </tr>
+                    <tr>
+                        <td>Return on Capital Employed(%)</td>
+                        <td>(Profit Before Interest and Tax) / (Long Term Borrowings + Short Term Borrowings + Total Equity)</td>
+                    </tr>
+                    <tr>
+                        <td>Interest Coverage Ratio</td>
+                        <td>(Profit Before Interest and Tax) / (Finance Costs)</td>
+                    </tr>
+                    <tr>
+                        <td>Debt Ratio</td>
+                        <td>
+                            (Long Term Borrowings + Short Term Borrowings) / (Total Assets)
+                            <div class="note">Note: Not adjusted for Current Maturities Of Long Term Debt which is part of Other Current Liabilities.</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer class="mt-12 py-8 border-t border-red-100 bg-white">
+    <div class="max-w-7xl mx-auto px-6 text-center text-sm text-stone-500">
+        © 2026 CRMpro. All rights reserved.
+    </div>
+</footer>
+</body></html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="/static/js/page-loader.js"></script>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+
+  <title>CRM Pro Dashboard</title>
+
+  <!-- GOOGLE FONT -->
+
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- MATERIAL ICONS -->
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    rel="stylesheet">
+
+  <!-- CSS -->
+
+  <link rel="stylesheet"
+        href="/static/css/request.css?v=20260619-darknavbar-v2">
+
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+
+<body>
+
+<div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+  <!-- MAIN CONTENT -->
+
+  <main class="main-container">
+      <div class="request-heading">
+          
+          <div class="heading-left-content">
+            <div class="header-text">
+              <h3>Create New Request</h3>
+              <p>Provide accurate customer details for precise risk insights.</p>
+            </div>
+          </div>
+
+        </div>
+
+    <section class="request-panel">
+
+      <div class="request-form-column">
+
+        <!-- FORM HEADER -->
+
+
+        <!-- FULL-WIDTH PANEL DIVIDER -->
+        {% if request_error %}
+        <div class="request-alert" role="alert">
+          <span class="material-symbols-outlined">
+            error
+          </span>
+          <span>{{ request_error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- FORM -->
+
+        <form action="/request"
+              method="post"
+              enctype="multipart/form-data"
+              id="request-form">
+
+          <input name="csrf_token" type="hidden" value="{{ session.get('csrf_token', '') }}">
+
+          <input id="request-mode"
+                 name="request_mode"
+                 type="hidden"
+                 value="single">
+
+          <!-- REQUEST MODE -->
+
+          <div class="request-mode-switch"
+               aria-label="Request type">
+
+            <button class="mode-option active"
+                    type="button"
+                    data-request-mode="single">
+              <span class="material-symbols-outlined">
+                domain_add
+              </span>
+              <span>Single</span>
+            </button>
+
+            <button class="mode-option"
+                    type="button"
+                    data-request-mode="bulk">
+              <span class="material-symbols-outlined">
+                upload_file
+              </span>
+              <span>Bulk</span>
+            </button>
+
+          </div>
+
+          <!-- COMPANY NAME -->
+
+          <div class="form-group single-request-field">
+
+            <label for="company-name">
+              CORPORATE NAME <span class="req">*</span>
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                domain_add
+              </span>
+
+              <div class="field-control">
+
+                <input id="company-name"
+                       name="company_name"
+                       type="text"
+                       placeholder="Enter customer name"
+                       required
+                       data-req>
+
+                <p>
+                  Enter legal business name as per records.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- COMPANY CODE -->
+
+          <div class="form-group single-request-field">
+
+            <label for="target-company-code">
+              CUSTOMER CODE <span class="req">*</span>
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                qr_code
+              </span>
+
+              <div class="field-control">
+
+                <input id="target-company-code"
+                       name="target_company_code"
+                       type="text"
+                       placeholder="Enter your internal customer code (e.g. VEND-001)"
+                       required
+                       data-req>
+
+                <p>
+                  Internal identification code for the targeted corporate.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- GSTIN -->
+
+          <div class="form-group single-request-field">
+
+            <label for="gstin">
+              GSTIN <span class="req">*</span>
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                receipt_long
+              </span>
+
+              <div class="field-control">
+
+                <input id="gstin"
+                       name="gstin"
+                       type="text"
+                       maxlength="15"
+                       placeholder="Enter 15-digit GSTIN"
+                       required
+                       data-req>
+
+                <p>
+                  Goods and Services Tax Identification Number.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- SERVICES -->
+
+          <div class="form-group single-request-field">
+
+            <label for="service-type">
+              SERVICES
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                business_center
+              </span>
+
+              <div class="field-control">
+
+                <select id="service-type"
+                        name="service_type">
+                  <option value="corporate-entity">
+                    Corporate Entity - Private Ltd & limited companies
+                  </option>
+                  <option value="non-corporate-entities">
+                    Non- corporate Entity - Sole proprietorship/individual companies
+                  </option>
+                </select>
+
+                <p>
+                  Select the service category for this request.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- ADDRESS -->
+
+          <div class="form-group single-request-field">
+
+            <label for="company-address">
+              ADDRESS <span class="req">*</span>
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                location_on
+              </span>
+
+              <div class="field-control">
+
+                <textarea id="company-address"
+                          name="company_address"
+                          rows="1"
+                          placeholder="Enter street address / landmark"
+                          required
+                          data-req></textarea>
+
+                <p>
+                  Street name, building number, or landmark.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- STATE -->
+
+          <div class="form-group single-request-field">
+
+            <label for="company-state">
+              STATE <span class="req">*</span>
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                map
+              </span>
+
+              <div class="field-control">
+
+                <select id="company-state"
+                        name="company_state"
+                        required
+                        data-req>
+                  <option value="" disabled selected>Select state</option>
+                  <optgroup label="States">
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                    <option value="Assam">Assam</option>
+                    <option value="Bihar">Bihar</option>
+                    <option value="Chhattisgarh">Chhattisgarh</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Haryana">Haryana</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                    <option value="Jharkhand">Jharkhand</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Manipur">Manipur</option>
+                    <option value="Meghalaya">Meghalaya</option>
+                    <option value="Mizoram">Mizoram</option>
+                    <option value="Nagaland">Nagaland</option>
+                    <option value="Odisha">Odisha</option>
+                    <option value="Punjab">Punjab</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Sikkim">Sikkim</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Tripura">Tripura</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Uttarakhand">Uttarakhand</option>
+                    <option value="West Bengal">West Bengal</option>
+                  </optgroup>
+                  <optgroup label="Union Territories">
+                    <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                    <option value="Chandigarh">Chandigarh</option>
+                    <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                    <option value="Ladakh">Ladakh</option>
+                    <option value="Lakshadweep">Lakshadweep</option>
+                    <option value="Puducherry">Puducherry</option>
+                  </optgroup>
+                </select>
+
+                <p>
+                  State or union territory of the address.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- CITY & PIN CODE -->
+
+          <div class="form-row-split">
+
+            <div class="form-group single-request-field">
+
+              <label for="company-city">
+                CITY <span class="req">*</span>
+              </label>
+
+              <div class="field-row">
+
+                <span class="field-icon material-symbols-outlined">
+                  location_city
+                </span>
+
+                <div class="field-control">
+
+                  <select id="company-city"
+                          name="company_city"
+                          disabled
+                          required
+                          data-req>
+                    <option value="" disabled selected>Select a state first</option>
+                  </select>
+
+                  <p>
+                    City where the corporate is located. Choose a state to see its cities.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="form-group single-request-field">
+
+              <label for="company-pincode">
+                PIN CODE <span class="req">*</span>
+              </label>
+
+              <div class="field-row">
+
+                <span class="field-icon material-symbols-outlined">
+                  pin_drop
+                </span>
+
+                <div class="field-control">
+
+                  <input id="company-pincode"
+                         name="company_pincode"
+                         type="text"
+                         inputmode="numeric"
+                         placeholder="Enter pin code"
+                         required
+                         data-req>
+
+                  <p>
+                    Postal/ZIP code for the address.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- PHOTO OPTION -->
+
+          <div class="form-row-split">
+
+            <div class="form-group single-request-field">
+              <label for="photo-option">
+                PHOTOS REQUIRED FOR FACILITY
+              </label>
+              <div class="field-row">
+                <span class="field-icon material-symbols-outlined">
+                  add_photo_alternate
+                </span>
+                <div class="field-control">
+                  <select id="photo-option" name="photo_option">
+                    <option value="without_photos">No</option>
+                    <option value="with_photos">Yes</option>
+                  </select>
+                  <p id="photo-tat-info" style="display: none; margin-top: 8px; font-size: 12px; color: #78716c; font-style: italic; font-weight: 500; line-height: 1.4;">
+                    * If entity photography is required, the Turnaround Time (TAT) will increase by 5–7 working days.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- PRIORITY -->
+            <div class="form-group single-request-field">
+              <label for="priority">
+                REPORT PRIORITY
+              </label>
+              <div class="field-row">
+                <span class="field-icon material-symbols-outlined">
+                  priority_high
+                </span>
+                <div class="field-control">
+                  <select id="priority" name="priority">
+                    <option value="Low" selected>Low Priority</option>
+                    <option value="High">High Priority</option>
+                  </select>
+                  <p>
+                    Choose the processing priority for this report.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+         
+          </div>
+
+          <!-- BULK COMPANY COUNT -->
+
+          <div class="form-group bulk-request-field"
+               hidden>
+
+            <label for="company-count">
+              NO. OF COMPANIES
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                format_list_numbered
+              </span>
+
+              <div class="field-control">
+
+                <input id="company-count"
+                       name="company_count"
+                       min="1"
+                       type="number"
+                       placeholder="Enter number of companies">
+
+                <p>
+                  Enter the total companies included in the Excel upload.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- BULK TEMPLATE DOWNLOAD -->
+
+          <div class="form-group bulk-request-field bulk-template-banner"
+               hidden>
+
+            <div class="bulk-template-card">
+
+              <div class="bulk-template-top">
+                <div class="bulk-template-icon-wrap">
+                  <span class="material-symbols-outlined">description</span>
+                </div>
+                <div class="bulk-template-text">
+                  <strong>Download Sample Template</strong>
+                  <p>Fill in the format below and upload the completed file</p>
+                </div>
+                <a class="bulk-template-btn"
+                   href="/download-bulk-template"
+                   download>
+                  <span class="material-symbols-outlined">download</span>
+                  Download .xlsx
+                </a>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- BULK EXCEL FILE -->
+
+          <div class="form-group bulk-request-field"
+               hidden>
+
+            <label for="bulk-file">
+              EXCEL FILE
+            </label>
+
+            <div class="field-row">
+
+              <span class="field-icon material-symbols-outlined">
+                table
+              </span>
+
+              <div class="field-control">
+
+                <label class="bulk-file-drop"
+                       for="bulk-file">
+                  <span class="material-symbols-outlined">
+                    upload_file
+                  </span>
+                  <strong id="bulk-file-name">
+                    Upload Excel file
+                  </strong>
+                  <small>
+                    Accepted format: .xlsx
+                  </small>
+                </label>
+
+                <input class="bulk-file-input"
+                       id="bulk-file"
+                       name="bulk_file"
+                       type="file"
+                       accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+                <p>
+                  Use one row per company so the operations team can process the file.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          
+
+
+          <input id="bulk-rows-json"
+                 name="bulk_rows_json"
+                 type="hidden">
+
+          <section class="bulk-preview-panel bulk-request-field"
+                   id="bulk-preview-panel"
+                   aria-live="polite"
+                   hidden>
+
+            <div class="bulk-preview-header">
+              <div>
+                <h2>
+                  Uploaded Companies
+                </h2>
+                <p id="bulk-preview-summary">
+                  Review each company and set its priority.
+                </p>
+              </div>
+              <span class="material-symbols-outlined">
+                rule
+              </span>
+            </div>
+
+            <div class="bulk-preview-message"
+                 id="bulk-preview-message"
+                 hidden></div>
+
+            <div class="bulk-preview-table-wrap">
+              <table class="bulk-preview-table">
+                <thead>
+                  <tr id="bulk-preview-head"></tr>
+                </thead>
+                <tbody id="bulk-preview-body"></tbody>
+              </table>
+            </div>
+
+          </section>
+
+          <!-- BUTTON -->
+
+          <button type="submit"
+                  class="submit-btn">
+
+            <span>
+              Submit Ticket
+            </span>
+
+            <span class="material-symbols-outlined">
+              send
+            </span>
+
+          </button>
+
+        </form>
+
+      </div>
+
+      <aside class="request-info-column">
+
+
+        <!-- TrustShield 360 Logo + Wordmark -->
+        <div class="trustshield-header-sidebar">
+          <div class="trustshield-brand-row">
+            <svg class="trustshield-shield-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 3.79-2.53 7.34-6 8.35-3.47-1.01-6-4.56-6-8.35V6.43l6-2.25zM10.5 15.5l-3.5-3.5 1.41-1.41 2.09 2.08 5.09-5.09 1.41 1.42-6.5 6.5z"/>
+            </svg>
+            <span class="trustshield-title-text">TrustShield 360</span>
+          </div>
+          <p class="trustshield-subtitle-text">
+            Smarter Credit Decisions <strong class="trustshield-highlight-red">Start Here.</strong>
+          </p>
+
+        </div>
+        
+        <div class="sidebar-cycle-visual">
+          <svg class="infinity-svg" viewBox="-20 0 400 150" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="glow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff3f46" stop-opacity="0.1" />
+                <stop offset="50%" stop-color="#ff3f46" stop-opacity="1" />
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.1" />
+              </linearGradient>
+              <filter id="glow-filter" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <pattern id="white-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity="0.08" />
+              </pattern>
+            </defs>
+            
+            <!-- White blueprint dot-grid background pattern -->
+            <rect x="-20" y="0" width="400" height="150" fill="url(#white-dot-grid)" pointer-events="none" />
+
+            <!-- Faint tech radar sweep line (AI scanning) -->
+            <line x1="180" y1="75" x2="350" y2="75" stroke="#ffffff" stroke-width="0.75" opacity="0.14" pointer-events="none">
+              <animateTransform 
+                attributeName="transform" 
+                type="rotate" 
+                from="0 180 75" 
+                to="360 180 75" 
+                dur="12s" 
+                repeatCount="indefinite" />
+            </line>
+
+            <!-- Faint center target crosshair (AI telemetry) -->
+            <g opacity="0.16" pointer-events="none">
+              <circle cx="180" cy="75" r="22" fill="none" stroke="#ffffff" stroke-width="0.75" stroke-dasharray="2 3" />
+              <line x1="180" y1="46" x2="180" y2="104" stroke="#ffffff" stroke-width="0.75" />
+              <line x1="151" y1="75" x2="209" y2="75" stroke="#ffffff" stroke-width="0.75" />
+            </g>
+
+
+            <!-- Solid red infinity track (Neon outline) -->
+            <path class="infinity-track-outer" 
+                  d="M180,75 C232.5,25 285,25 285,75 C285,125 232.5,125 180,75 C127.5,25 75,25 75,75 C75,125 127.5,125 180,75z" 
+                  fill="none" 
+                  stroke="#ef4444" 
+                  stroke-width="5.5" 
+                  stroke-linecap="round" />
+                  
+            <!-- Inner white core track (Neon center core) -->
+            <path class="infinity-track-inner" 
+                  d="M180,75 C232.5,25 285,25 285,75 C285,125 232.5,125 180,75 C127.5,25 75,25 75,75 C75,125 127.5,125 180,75z" 
+                  fill="none" 
+                  stroke="#ffffff" 
+                  stroke-width="1.5" 
+                  stroke-linecap="round" />
+
+            <!-- Glowing flowing laser pulse -->
+            <path class="infinity-pulse-flow" 
+                  d="M180,75 C232.5,25 285,25 285,75 C285,125 232.5,125 180,75 C127.5,25 75,25 75,75 C75,125 127.5,125 180,75z" 
+                  fill="none" 
+                  stroke="#ffffff" 
+                  stroke-width="2" 
+                  stroke-linecap="round"
+                  filter="url(#glow-filter)" />
+
+
+
+            <!-- Connecting lines for floating tags -->
+            <line class="node-connector line-prevent" x1="111.25" y1="17" x2="111.25" y2="22" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+            <line class="node-connector line-recover" x1="48" y1="75" x2="56" y2="75" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+            <line class="node-connector line-execute" x1="111.25" y1="133" x2="111.25" y2="128" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+            <line class="node-connector line-diagnose" x1="248.75" y1="17" x2="248.75" y2="22" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+            <line class="node-connector line-analyze" x1="312" y1="75" x2="304" y2="75" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+            <line class="node-connector line-strategize" x1="248.75" y1="133" x2="248.75" y2="128" stroke="#cbd5e1" stroke-width="0.75" stroke-dasharray="1.5 1.5" />
+
+            <!-- Floating text labels -->
+            <text class="cycle-label label-prevent" x="111.25" y="11" text-anchor="middle">PREVENT</text>
+            <text class="cycle-label label-recover" x="41" y="75" text-anchor="end" dominant-baseline="central">RECOVER</text>
+            <text class="cycle-label label-execute" x="111.25" y="141" text-anchor="middle">EXECUTE</text>
+            <text class="cycle-label label-diagnose" x="248.75" y="11" text-anchor="middle">DIAGNOSE</text>
+            <text class="cycle-label label-analyze" x="319" y="75" text-anchor="start" dominant-baseline="central">ANALYZE</text>
+            <text class="cycle-label label-strategize" x="248.75" y="141" text-anchor="middle">STRATEGIZE</text>
+
+            <!-- Nodes -->
+            <!-- Prevent Node -->
+            <g class="cycle-node" data-step="prevent" transform="translate(111.25, 37.5)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="0" 
+                  to="360" 
+                  dur="10s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#ef4444" stroke-width="2" />
+              <text class="node-icon icon-prevent-color" dominant-baseline="central" text-anchor="middle">shield</text>
+            </g>
+            
+            <!-- Recover Node -->
+            <g class="cycle-node" data-step="recover" transform="translate(75, 75)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="360" 
+                  to="0" 
+                  dur="12s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#f97316" stroke-width="2" />
+              <text class="node-icon icon-recover-color" dominant-baseline="central" text-anchor="middle">settings_backup_restore</text>
+            </g>
+
+            <!-- Execute Node -->
+            <g class="cycle-node" data-step="execute" transform="translate(111.25, 112.5)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="0" 
+                  to="360" 
+                  dur="8s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#ef4444" stroke-width="2" />
+              <text class="node-icon icon-execute-color" dominant-baseline="central" text-anchor="middle">bolt</text>
+            </g>
+
+            <!-- Diagnose Node -->
+            <g class="cycle-node" data-step="diagnose" transform="translate(248.75, 37.5)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="0" 
+                  to="360" 
+                  dur="11s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#2563eb" stroke-width="2" />
+              <text class="node-icon icon-diagnose-color" dominant-baseline="central" text-anchor="middle">troubleshoot</text>
+            </g>
+
+            <!-- Analyze Node -->
+            <g class="cycle-node" data-step="analyze" transform="translate(285, 75)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="360" 
+                  to="0" 
+                  dur="9s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#2563eb" stroke-width="2" />
+              <text class="node-icon icon-analyze-color" dominant-baseline="central" text-anchor="middle">monitoring</text>
+            </g>
+
+            <!-- Strategize Node -->
+            <g class="cycle-node" data-step="strategize" transform="translate(248.75, 112.5)">
+              <circle class="node-halo" r="19" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.75" stroke-dasharray="4 2">
+                <animateTransform 
+                  attributeName="transform" 
+                  type="rotate" 
+                  from="0" 
+                  to="360" 
+                  dur="13s" 
+                  repeatCount="indefinite" />
+              </circle>
+              <circle class="node-base" r="14" fill="#fff" stroke="#2563eb" stroke-width="2" />
+              <text class="node-icon icon-strategize-color" dominant-baseline="central" text-anchor="middle">insights</text>
+            </g>
+          </svg>
+          <div class="cycle-step-description" id="cycle-step-desc">
+            Implement policies to eliminate future exposure.
+          </div>
+        </div>
+
+        <div class="info-card safe-card">
+
+          <div class="info-title">
+
+            <span class="material-symbols-outlined">
+              lock
+            </span>
+
+            <h2>
+              Your Trusted Partner
+            </h2>
+
+          </div>
+
+          <p>
+            Your Data is Safe and Protected Under Our Privacy Policy
+          </p>
+
+          <div class="trust-detail-grid"
+               aria-label="TrustShield capabilities">
+
+            <button class="trust-detail detail-screen"
+                    type="button">
+              <span class="material-symbols-outlined">
+                visibility
+              </span>
+              <strong style="grid-row: 1 / span 2; font-size: 13px;">SCREEN</strong>
+            </button>
+
+            <button class="trust-detail detail-control"
+                    type="button">
+              <span class="material-symbols-outlined">
+                tune
+              </span>
+              <strong style="grid-row: 1 / span 2; font-size: 13px;">CONTROL</strong>
+            </button>
+
+            <button class="trust-detail detail-monitor"
+                    type="button">
+              <span class="material-symbols-outlined">
+                monitoring
+              </span>
+              <strong style="grid-row: 1 / span 2; font-size: 13px;">MONITOR</strong>
+            </button>
+
+            <button class="trust-detail detail-recover"
+                    type="button">
+              <span class="material-symbols-outlined">
+                settings_backup_restore
+              </span>
+              <strong style="grid-row: 1 / span 2; font-size: 13px;">RECOVER</strong>
+            </button>
+
+          </div>
+
+        </div>
+        
+        <div class="info-card risk-card">
+
+          <div class="info-title">
+
+            <span class="material-symbols-outlined" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; flex-shrink: 0; color: #ef4444; background: #fee2e2;">
+              shield
+            </span>
+
+            <h2>
+              Transforming Receivables into Reliable Cash Flow
+            </h2>
+
+          </div>
+
+          <p>
+            Companies that implement structured receivables management experience stronger cash flow, reduced bad debts, and sustainable profitability.
+          </p>
+
+        </div>
+
+      </aside>
+
+    </section>
+
+</main>
+
+<script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+<script src="/static/js/india-state-cities.js?v=20260704"></script>
+<script src="/static/js/request.js?v=20260704"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const photoOption = document.getElementById('photo-option');
+    const tatInfo = document.getElementById('photo-tat-info');
+
+    const updateTatVisibility = () => {
+      if (photoOption && photoOption.value === 'with_photos') {
+        if (tatInfo) tatInfo.style.display = 'block';
+      } else {
+        if (tatInfo) tatInfo.style.display = 'none';
+      }
+    };
+
+    if (photoOption) {
+      photoOption.addEventListener('change', updateTatVisibility);
+    }
+    
+    // Check initial state
+    updateTatVisibility();
+  });
+</script>
+
+<footer style="padding: 24px; text-align: center; margin-top: 40px; border-top: 1px solid #edf1f7; display: flex; justify-content: center; align-items: center; gap: 20px;">
+  <span style="color: #94a3b8; font-size: 13px;">© 2026 CRMpro. All rights reserved.</span>
+  <a href="/disclaimer" style="color: #94a3b8; text-decoration: none; font-weight: 400; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.color='#64748b'; this.style.textDecoration='underline'" onmouseout="this.style.color='#94a3b8'; this.style.textDecoration='none'">Disclaimer</a>
+</footer>
+</body>
+
+</html>

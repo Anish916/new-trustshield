@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+venv/
+env/
+.venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Data files (user-generated content)
+data/audit_log.json
+data/users.json
+data/request_statuses.json
+data/credit_transactions.json
+data/reports/*
+data/bulk_uploads/*
+data/server-*.err
+data/server-*.out
+data/server-report.*
+data/admin-cookies.txt
+
+# Keep directory structure
+!data/reports/.gitkeep
+!data/bulk_uploads/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Deployment secrets
+*.pem
+*.key
+*.crt

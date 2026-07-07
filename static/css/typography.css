@@ -1,0 +1,142 @@
+html{
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+body{
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1;
+  line-height:1.5;
+}
+
+h1,h2,h3,h4,h5,h6{
+  line-height:1.16;
+  letter-spacing:0;
+  text-wrap:balance;
+}
+
+p,li,td,th,label,input,select,textarea,button,a{
+  letter-spacing:0;
+}
+
+p,li{
+  line-height:1.58;
+}
+
+button,a,input,select,textarea{
+  font:inherit;
+}
+
+label,
+th,
+.tracking-label,
+.request-heading .eyebrow,
+.account-section-label,
+.credit-log-eyebrow,
+.incoming-eyebrow,
+.employee-stat-label,
+.metric-label,
+.status-pill,
+.timeline-badge,
+.overview-eyebrow,
+.tab-sub,
+.legend-label,
+.tooltip-label,
+.pagination-info{
+  letter-spacing:0.03em;
+}
+
+.nav-links a,
+.admin-nav-links a,
+button,
+.status-pill,
+.timeline-badge,
+.overview-status,
+.page-btn,
+.save-btn,
+.assign-request-button{
+  font-weight:600;
+}
+
+.request-heading h1,
+.tracking-header h1,
+.signin-heading h1,
+.dummy-hero h1,
+.credit-log-header h1,
+.incoming-header h1,
+.employee-hero h1,
+.overview-title{
+  font-weight:700;
+  line-height:1.12;
+}
+
+.section-title,
+.timeline-top h2,
+.grid-card h2,
+.panel-title h2,
+.employee-panel-header h2,
+.credit-table-toolbar h2,
+.request-table-toolbar h3,
+.employee-status-panel h3{
+  font-weight:700;
+  line-height:1.22;
+}
+
+.form-group label,
+.signin-form label,
+.record-form label span,
+.employee-task-form label span,
+.meta-grid label,
+.risk-table th,
+.employee-task-table th{
+  font-weight:600;
+  letter-spacing:0.04em;
+}
+
+.risk-table,
+.employee-task-table,
+table{
+  font-variant-numeric:tabular-nums;
+}
+
+.risk-table td,
+.risk-table th,
+.employee-task-table td,
+.employee-task-table th{
+  line-height:1.45;
+}
+
+.tab-label,
+.profile-copy strong,
+.report-row h2,
+.request-item strong,
+.meta-grid h3{
+  font-weight:700;
+}
+
+.tab-sub,
+.profile-copy small,
+.request-heading p,
+.tracking-main-content p,
+.grid-card p,
+.employee-panel-header p,
+.incoming-header p,
+.credit-log-header p,
+.report-row p{
+  line-height:1.55;
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Hide Edge password reveal icon to prevent doubling */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+
+input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display: none !important; }
+

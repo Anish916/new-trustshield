@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<script>window.csrfToken = "{{ session.get('csrf_token', '') }}";</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Agreements Dashboard | CRMPro Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #fafaf9; /* stone-50 */
+      color: #1c1917; /* stone-900 */
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Animations */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fade-in 0.3s ease-out both;
+    }
+    
+    /* Custom Scrollbar for dense tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #fafaf9; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
+    /* Table styles */
+    th.sortable:hover { color: #1c1917; cursor: pointer; }
+    tr.agr-row:hover td { background-color: #f5f5f4; }
+    
+    /* Custom Inputs */
+    input[type="text"], select {
+      background-color: #ffffff;
+      border: 1px solid #d6d3d1;
+      color: #1c1917;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex antialiased">
+<div class="flex h-full w-full">
+
+  <!-- SideNavBar -->
+  <aside class="admin-navbar hidden md:flex no-print">
+    <div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+    <div class="admin-nav-left">
+      <nav class="admin-nav-links">
+        <a href="/admin-dashboard"><span class="material-symbols-outlined" data-icon="dashboard">dashboard</span><span>Overview</span></a>
+        <a href="/admin-requests"><span class="material-symbols-outlined" data-icon="message">message</span><span>Requests Received</span></a>
+        <a href="/admin-incoming-records"><span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span><span>Incoming Records</span></a>
+        <a href="/admin-companies"><span class="material-symbols-outlined" data-icon="corporate_fare">corporate_fare</span><span>Search</span></a>
+        <a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log"><span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span><span>Credit log</span></a>
+        <a href="/admin-add-credits"><span class="material-symbols-outlined" data-icon="add_card">add_card</span><span>Add credits</span></a>
+        <a href="/admin-add-employee"><span class="material-symbols-outlined" data-icon="person_add">person_add</span><span>Employee</span></a>
+        <a class="active" href="/admin-agreements"><span class="material-symbols-outlined" data-icon="description">description</span><span>Agreements</span></a>        <a href="/admin-audit-log"><span class="material-symbols-outlined" data-icon="history">history</span><span>Audit Log</span></a>
+        <a href="/logout"><span class="material-symbols-outlined" data-icon="logout">logout</span><span>Logout</span></a>
+      </nav>
+    </div>
+    <div class="admin-bottom-section"><div class="admin-badge"><span class="material-symbols-outlined mr-3">admin_panel_settings</span><span>Admin Console</span></div></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main flex-1 flex flex-col h-full overflow-hidden" style="background:#f4f6f9;">
+
+    <!-- Top Header -->
+    <header class="px-8 py-5 border-b border-stone-200 bg-white flex-shrink-0 flex items-center justify-between shadow-sm gap-4">
+      <div class="flex-shrink-0">
+        <h1 class="text-2xl font-bold text-stone-900">Agreements</h1>
+        <p class="text-sm text-stone-400 mt-0.5">Review submitted agreements, verify credentials, and manage credit allocations.</p>
+      </div>
+      <div class="relative flex-1 max-w-sm">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" style="font-size:18px">search</span>
+        <input type="text" id="agreementSearch" class="bg-white border border-stone-300 text-stone-900 text-sm rounded-lg pl-9 pr-3 py-2.5 focus:border-red-500 focus:outline-none w-full placeholder:text-stone-400" placeholder="Search by company name to allocate credits…"/>
+      </div>
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <button type="button" id="openPacksBtn" class="px-4 py-2.5 border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined" style="font-size:18px">sell</span> Credit Packs
+        </button>
+        <button type="button" id="openUploadDocBtn" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined" style="font-size:18px">upload_file</span> Upload Agreement Doc
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+
+      <!-- Flash messages -->
+      {% if packs_saved %}
+      <div class="flex items-center gap-2 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold animate-fade">
+        <span class="material-symbols-outlined text-[18px]">task_alt</span>
+        Custom credit pack pricing saved for <strong>{{ packs_saved }}</strong>.
+      </div>
+      {% endif %}
+      {% if packs_error %}
+      <div class="flex items-center gap-2 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold animate-fade">
+        <span class="material-symbols-outlined text-[18px]">error</span>
+        {{ packs_error if packs_error != '1' else 'Failed to save credit pack pricing. Please try again.' }}
+      </div>
+      {% endif %}
+      {% if upload_status %}
+      <div class="flex items-center gap-2 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold animate-fade">
+        <span class="material-symbols-outlined text-[18px]">task_alt</span>
+        Agreement document uploaded for <strong>{{ upload_status }}</strong>.
+      </div>
+      {% endif %}
+      {% if upload_error %}
+      <div class="flex items-center gap-2 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold animate-fade">
+        <span class="material-symbols-outlined text-[18px]">error</span>
+        {{ upload_error }}
+      </div>
+      {% endif %}
+
+      <!-- ── 4 KPI Stat Cards ── -->
+      {% set pending_list = agreements | selectattr('status', 'in', ['Pending Verification','Pending Review','Under Review','Needs Changes']) | list %}
+      {% set approved_list = agreements | selectattr('status', 'equalto', 'Approved') | list %}
+      {% set rejected_list = agreements | selectattr('status', 'equalto', 'Rejected') | list %}
+
+      <!-- ── "Sent for Signing" status bar ── -->
+      {% set new_pending = agreements | selectattr('status', 'in', ['Pending Verification','Pending Review']) | list %}
+      {% if new_pending %}
+      <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-xl bg-blue-50 border border-blue-200 animate-fade shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-blue-600" style="font-size:20px;font-variation-settings:'FILL' 1">draw</span>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-blue-900">
+              {{ new_pending|length }} Agreement{{ 's' if new_pending|length != 1 }} Sent for Signing
+            </p>
+            <p class="text-xs text-blue-600 mt-0.5">
+              {% if new_pending|length == 1 %}
+                <strong>{{ new_pending[0].company_name }}</strong> has submitted an agreement and is awaiting your review &amp; verification.
+              {% else %}
+                Customers have submitted agreements awaiting your review &amp; verification.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        <a href="#pending-section" class="flex-shrink-0 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+          <span class="material-symbols-outlined" style="font-size:15px">arrow_downward</span> Review Now
+        </a>
+      </div>
+      {% endif %}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade">
+
+        <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-2">Total Sent</p>
+          <p class="text-4xl font-bold text-stone-900">{{ kpis.total }}</p>
+        </div>
+
+        <div class="bg-white rounded-xl border-2 border-amber-300 shadow-sm p-5">
+          <p class="text-xs font-semibold text-amber-500 uppercase tracking-widest mb-2">Awaiting Verification</p>
+          <p class="text-4xl font-bold text-amber-500">{{ kpis.pending }}</p>
+        </div>
+
+        <div class="bg-white rounded-xl border-2 border-emerald-400 shadow-sm p-5">
+          <p class="text-xs font-semibold text-emerald-600 uppercase tracking-widest mb-2">Signed &amp; Active</p>
+          <p class="text-4xl font-bold text-emerald-600">{{ kpis.approved }}</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-2">Rejected</p>
+          <p class="text-4xl font-bold text-stone-700">{{ kpis.rejected }}</p>
+        </div>
+
+      </div>
+
+      <!-- ── Pending Agreements Section ── -->
+      {% if pending_list %}
+      <div class="animate-fade" id="pending-section" style="animation-delay:.08s">
+        <div class="flex items-baseline gap-3 mb-3">
+          <h2 class="text-base font-bold text-stone-900">Agreements Sent for Signing</h2>
+          <span class="text-sm text-stone-400">{{ pending_list|length }} agreement{{ 's' if pending_list|length != 1 }} awaiting your action</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="pendingCardsGrid">
+          <p id="pendingNoResults" class="hidden text-sm text-stone-400 py-6 text-center col-span-full">No pending agreements match your search.</p>
+          {% for agr in pending_list %}
+          <div class="agr-pending-card bg-white rounded-xl border {% if agr.status in ['Pending Verification','Pending Review'] %}border-blue-200{% else %}border-stone-200{% endif %} shadow-sm p-5 flex flex-col gap-4 hover:shadow-md transition-shadow"
+               data-company="{{ agr.company_name|lower }}"
+               data-email="{{ agr.user_email|lower }}"
+               data-id="{{ agr.agreement_number|lower }}">
+            <!-- Card header -->
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-[11px] font-mono text-stone-400 mb-0.5">{{ agr.agreement_number }}</p>
+                <p class="text-base font-bold text-stone-900 leading-tight">{{ agr.company_name }}</p>
+                <p class="text-xs text-stone-400 mt-0.5">{{ agr.contact_person }}</p>
+              </div>
+              {% if agr.status in ['Pending Verification','Pending Review'] %}
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+                <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">draw</span> Sent for Signing
+              </span>
+              {% elif agr.status == 'Needs Changes' %}
+              <span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Needs Changes</span>
+              {% elif agr.status == 'Under Review' %}
+              <span class="text-xs font-bold text-purple-600 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">Under Review</span>
+              {% endif %}
+            </div>
+            <!-- Details grid -->
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <div>
+                <span class="text-stone-400 font-medium">Package</span>
+                <p class="text-stone-700 font-semibold mt-0.5">{{ agr.package_name or 'Custom' }}</p>
+              </div>
+              <div>
+                <span class="text-stone-400 font-medium">Credits Requested</span>
+                <p class="text-stone-700 font-semibold mt-0.5">{{ "{:,}".format(agr.credits_requested or 0) }}</p>
+              </div>
+              <div>
+                <span class="text-stone-400 font-medium">Submitted</span>
+                <p class="text-stone-700 font-semibold mt-0.5">{{ agr.created_at[:10] if agr.created_at else 'N/A' }}</p>
+              </div>
+              <div>
+                <span class="text-stone-400 font-medium">Time</span>
+                {% if agr.created_at and agr.created_at|length > 15 %}
+                  {% set h = agr.created_at[11:13]|int %}
+                  {% set m = agr.created_at[14:16] %}
+                  {% set ampm = 'AM' if h < 12 else 'PM' %}
+                  {% set h12 = (h % 12) if (h % 12) != 0 else 12 %}
+                  <p class="text-stone-700 font-semibold mt-0.5 font-mono">{{ h12 }}:{{ m }} {{ ampm }}</p>
+                {% else %}
+                  <p class="text-stone-400 font-semibold mt-0.5">N/A</p>
+                {% endif %}
+              </div>
+              <div>
+                <span class="text-stone-400 font-medium">Credits Allocated</span>
+                {% if agr.credits and agr.credits > 0 %}
+                <p class="text-emerald-600 font-bold mt-0.5">{{ "{:,}".format(agr.credits) }}</p>
+                {% else %}
+                <p class="text-amber-600 font-semibold mt-0.5">Not yet</p>
+                {% endif %}
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="flex gap-2 pt-1 border-t border-stone-100">
+              <a href="/admin-agreement/{{ agr.id }}" class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold text-center transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined" style="font-size:15px">fact_check</span> Review
+              </a>
+              {% if agr.status != 'Rejected' %}
+              <a href="/admin-credit-allocation/{{ agr.id }}" class="px-3 py-2 border border-stone-200 hover:border-stone-300 text-stone-600 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1">
+                <span class="material-symbols-outlined" style="font-size:15px">toll</span> Credits
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── Pending Credit Extension Requests ── -->
+      {% if pending_extension_requests %}
+      <div class="animate-fade" id="extension-requests-section" style="animation-delay:.10s">
+        <div class="flex items-baseline gap-3 mb-3">
+          <h2 class="text-base font-bold text-stone-900">Credit Expiry Extension Requests</h2>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            {{ pending_extension_requests|length }} pending
+          </span>
+        </div>
+        <div class="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-amber-50 border-b border-amber-100">
+              <tr class="text-[11px] font-bold text-stone-500 uppercase tracking-widest">
+                <th class="px-5 py-3">Client</th>
+                <th class="px-5 py-3">Agreement</th>
+                <th class="px-5 py-3">Extend By</th>
+                <th class="px-5 py-3">Current Expiry</th>
+                <th class="px-5 py-3">Requested On</th>
+                <th class="px-5 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-stone-700">
+              {% for req in pending_extension_requests %}
+              <tr class="ext-req-row hover:bg-stone-50 transition-colors" id="ext-row-{{ loop.index }}">
+                <td class="px-5 py-3.5">
+                  <p class="font-semibold text-stone-900 text-sm">{{ req.company_name or req.user_email }}</p>
+                  <p class="text-[11px] text-stone-400">{{ req.user_email }}</p>
+                </td>
+                <td class="px-5 py-3.5 font-mono text-xs font-bold text-stone-600">{{ req.agreement_id }}</td>
+                <td class="px-5 py-3.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="material-symbols-outlined" style="font-size:13px">update</span>
+                    {{ req.months_requested }} Month{{ 's' if req.months_requested != 1 }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-sm text-stone-600 font-mono">{{ req.current_expiry or '—' }}</td>
+                <td class="px-5 py-3.5 text-xs text-stone-500 font-mono whitespace-nowrap">
+                  {{ req.requested_at[:10] if req.requested_at else 'N/A' }}
+                </td>
+                <td class="px-5 py-3.5 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <button type="button"
+                      class="ext-accept-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+                      data-agreement-id="{{ req.agreement_id }}"
+                      data-user-email="{{ req.user_email }}"
+                      data-months="{{ req.months_requested }}"
+                      data-row="ext-row-{{ loop.index }}">
+                      <span class="material-symbols-outlined" style="font-size:14px">check</span> Accept
+                    </button>
+                    <button type="button"
+                      class="ext-reject-btn px-3 py-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-300 text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+                      data-agreement-id="{{ req.agreement_id }}"
+                      data-user-email="{{ req.user_email }}"
+                      data-months="{{ req.months_requested }}"
+                      data-row="ext-row-{{ loop.index }}">
+                      <span class="material-symbols-outlined" style="font-size:14px">close</span> Reject
+                    </button>
+                  </div>
+                  <p class="ext-row-msg mt-1 text-[11px] font-semibold text-right hidden"></p>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── Executed / Approved Agreements Table ── -->
+      <div class="animate-fade" style="animation-delay:.12s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-baseline gap-3">
+            <h2 class="text-base font-bold text-stone-900">All Agreements</h2>
+            <span class="text-sm text-stone-400">{{ agreements|length }} total</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+          <table class="w-full text-sm text-left" id="agreementsTable">
+            <thead class="bg-stone-50 border-b border-stone-200">
+              <tr class="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
+                <th class="px-5 py-3">Agreement ID</th>
+                <th class="px-5 py-3">Client</th>
+                <th class="px-5 py-3">Package</th>
+                <th class="px-5 py-3">Credits</th>
+                <th class="px-5 py-3">Submitted On</th>
+                <th class="px-5 py-3">Signed By</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-stone-700" id="agreementsBody">
+              {% for agr in agreements %}
+              <tr class="agr-row hover:bg-stone-50 transition-colors"
+                  data-company="{{ agr.company_name|lower }}"
+                  data-email="{{ agr.user_email|lower }}"
+                  data-id="{{ agr.agreement_number|lower }}"
+                  data-status="{{ agr.status }}"
+                  data-date="{{ agr.created_at }}">
+
+                <!-- ID -->
+                <td class="px-5 py-3.5">
+                  <a href="/admin-agreement/{{ agr.id }}" class="font-mono text-xs font-bold text-stone-700 hover:text-red-600 transition-colors">{{ agr.agreement_number }}</a>
+                </td>
+
+                <!-- Client -->
+                <td class="px-5 py-3.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                         style="background: hsl({{ (agr.company_name|length * 47) % 360 }}, 55%, 48%)">
+                      {{ (agr.company_name or '?')[:2]|upper }}
+                    </div>
+                    <div>
+                      <p class="font-semibold text-stone-900 text-sm">{{ agr.company_name }}</p>
+                      <p class="text-[11px] text-stone-400">{{ agr.user_email }}</p>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Package -->
+                <td class="px-5 py-3.5 text-sm text-stone-600">{{ agr.package_name or 'Custom' }}</td>
+
+                <!-- Credits -->
+                <td class="px-5 py-3.5">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-xs text-stone-500">Req: <span class="font-semibold text-stone-700">{{ "{:,}".format(agr.credits_requested or 0) }}</span></span>
+                    {% if agr.credits and agr.credits > 0 %}
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                      <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">check_circle</span>
+                      {{ "{:,}".format(agr.credits) }} allocated
+                    </span>
+                    {% else %}
+                    <span class="text-[11px] text-amber-600 font-semibold">Not allocated</span>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <!-- Submitted On -->
+                <td class="px-5 py-3.5 whitespace-nowrap">
+                  <p class="text-sm text-stone-600 font-mono">{{ agr.created_at[:10] if agr.created_at else 'N/A' }}</p>
+                  {% if agr.created_at and agr.created_at|length > 15 %}
+                    {% set h = agr.created_at[11:13]|int %}
+                    {% set m = agr.created_at[14:16] %}
+                    {% set ampm = 'AM' if h < 12 else 'PM' %}
+                    {% set h12 = (h % 12) if (h % 12) != 0 else 12 %}
+                    <p class="text-[11px] text-stone-400 mt-0.5"><span class="font-semibold text-stone-500">Time</span> &nbsp;<span class="font-mono">{{ h12 }}:{{ m }} {{ ampm }}</span></p>
+                  {% endif %}
+                </td>
+
+                <!-- Signed By -->
+                <td class="px-5 py-3.5">
+                  <p class="text-sm font-semibold text-stone-800">{{ agr.contact_person }}</p>
+                </td>
+
+                <!-- Status -->
+                <td class="px-5 py-3.5">
+                  {% if agr.status == 'Approved' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Approved</span>
+                  {% elif agr.status in ['Pending Review','Pending Verification'] %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200"><span class="material-symbols-outlined" style="font-size:11px;font-variation-settings:'FILL' 1">draw</span>Sent for Signing</span>
+                  {% elif agr.status == 'Rejected' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Rejected</span>
+                  {% elif agr.status == 'Needs Changes' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Review</span>
+                  {% else %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200"><span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>{{ agr.status }}</span>
+                  {% endif %}
+                </td>
+
+                <!-- Actions -->
+                <td class="px-5 py-3.5 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <a href="/admin-agreement-download/{{ agr.id }}" title="Download" class="p-1.5 text-stone-400 hover:text-stone-700 rounded transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">download</span>
+                    </a>
+                    {% if agr.status != 'Rejected' %}
+                    {% if agr.credits and agr.credits > 0 %}
+                    <a href="/admin-credit-allocation/{{ agr.id }}" title="Credits allocated — allocate more" class="p-1.5 text-emerald-500 hover:text-amber-600 rounded transition-colors">
+                      <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+                    </a>
+                    {% else %}
+                    <a href="/admin-credit-allocation/{{ agr.id }}" title="Allocate Credits" class="p-1.5 text-stone-400 hover:text-red-600 rounded transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">toll</span>
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                    {% if agr.status == 'Approved' %}
+                    <button type="button" title="Extend Credit Expiry"
+                      onclick="toggleExtendPanel('ext-panel-{{ loop.index }}')"
+                      class="p-1.5 text-blue-500 hover:text-blue-700 rounded transition-colors">
+                      <span class="material-symbols-outlined text-[18px]">update</span>
+                    </button>
+                    {% endif %}
+                    <a href="/admin-agreement/{{ agr.id }}" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors">View</a>
+                  </div>
+                  {% if agr.status == 'Approved' %}
+                  <div id="ext-panel-{{ loop.index }}" class="hidden mt-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-left">
+                    <p class="text-[11px] font-bold text-blue-700 mb-2 flex items-center gap-1">
+                      <span class="material-symbols-outlined" style="font-size:13px">update</span>
+                      Extend Credit Expiry
+                    </p>
+                    <div class="flex items-center gap-2">
+                      <select id="ext-months-{{ loop.index }}" class="px-2 py-1 border border-blue-300 rounded-lg text-xs font-semibold bg-white text-stone-700 focus:outline-none focus:border-blue-500">
+                        <option value="1">+ 1 Month</option>
+                        <option value="2">+ 2 Months</option>
+                        <option value="3" selected>+ 3 Months</option>
+                        <option value="6">+ 6 Months</option>
+                        <option value="12">+ 12 Months</option>
+                      </select>
+                      <button type="button"
+                        onclick="adminExtendExpiry('{{ agr.user_email }}', 'ext-months-{{ loop.index }}', 'ext-msg-{{ loop.index }}', this)"
+                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined" style="font-size:13px">send</span>
+                        Extend
+                      </button>
+                    </div>
+                    <p id="ext-msg-{{ loop.index }}" class="hidden text-[11px] font-semibold mt-2"></p>
+                  </div>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyRow">
+                <td colspan="8" class="px-5 py-16 text-center text-stone-400">
+                  <span class="material-symbols-outlined text-5xl mb-3 opacity-40 block">description_off</span>
+                  <p class="text-sm font-medium">No agreements submitted yet.</p>
+                </td>
+              </tr>
+              {% endfor %}
+              <tr id="noResultsRow" class="hidden">
+                <td colspan="8" class="px-5 py-16 text-center text-stone-400">
+                  <span class="material-symbols-outlined text-5xl mb-3 opacity-40 block">search_off</span>
+                  <p class="text-sm font-medium">No agreements match your search.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          {% if agreements %}
+          <div class="px-5 py-2.5 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-[11px] text-stone-400 font-medium">Showing <span id="visibleCount">{{ agreements|length }}</span> of {{ agreements|length }}</span>
+            <span class="text-[11px] text-stone-400 flex items-center gap-1"><span class="material-symbols-outlined text-[13px] text-emerald-500">sync</span> Live</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ── Agreement Document Upload History ── -->
+      <div class="animate-fade" style="animation-delay:.18s">
+        <div class="flex items-baseline gap-3 mb-3">
+          <h2 class="text-base font-bold text-stone-900">Agreement Document Upload History</h2>
+          <span class="text-sm text-stone-400">Every document uploaded by admin for customers</span>
+        </div>
+
+        <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+          {% if upload_history %}
+          <table class="w-full text-sm text-left">
+            <thead class="bg-stone-50 border-b border-stone-200">
+              <tr class="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
+                <th class="px-5 py-3">Upload ID</th>
+                <th class="px-5 py-3">Customer</th>
+                <th class="px-5 py-3">Document</th>
+                <th class="px-5 py-3">Uploaded By</th>
+                <th class="px-5 py-3">Uploaded At</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3">Agreement</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-stone-700">
+              {% for rec in upload_history %}
+              <tr class="hover:bg-stone-50 transition-colors">
+
+                <!-- Upload ID -->
+                <td class="px-5 py-3.5 font-mono text-xs text-stone-500">{{ rec.upload_id }}</td>
+
+                <!-- Customer -->
+                <td class="px-5 py-3.5">
+                  <p class="font-semibold text-stone-900 text-sm">{{ rec.company_name }}</p>
+                  <p class="text-[11px] text-stone-400">{{ rec.customer_email }}</p>
+                </td>
+
+                <!-- Document -->
+                <td class="px-5 py-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-400" style="font-size:18px;font-variation-settings:'FILL' 1">description</span>
+                    <span class="text-sm text-stone-700 font-medium truncate max-w-[200px]" title="{{ rec.original_name }}">{{ rec.original_name }}</span>
+                  </div>
+                </td>
+
+                <!-- Uploaded By -->
+                <td class="px-5 py-3.5 text-sm text-stone-600">{{ rec.uploaded_by }}</td>
+
+                <!-- Uploaded At -->
+                <td class="px-5 py-3.5 text-xs text-stone-500 font-mono whitespace-nowrap">
+                  {{ rec.uploaded_at[:16].replace('T', ' ') if rec.uploaded_at else 'N/A' }}
+                </td>
+
+                <!-- Status -->
+                <td class="px-5 py-3.5">
+                  {% if rec.status == 'Active' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Active
+                  </span>
+                  {% elif rec.status == 'Used' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1">check_circle</span> Used
+                  </span>
+                  {% elif rec.status == 'Replaced' %}
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-500 border border-stone-200">
+                    <span class="material-symbols-outlined" style="font-size:12px">sync</span> Replaced
+                  </span>
+                  {% endif %}
+                </td>
+
+                <!-- Linked Agreement -->
+                <td class="px-5 py-3.5">
+                  {% if rec.agreement_id %}
+                  <a href="/admin-agreement/{{ rec.agreement_id }}" class="font-mono text-xs text-red-600 hover:text-red-700 font-bold transition-colors">{{ rec.agreement_id }}</a>
+                  {% else %}
+                  <span class="text-xs text-stone-300">—</span>
+                  {% endif %}
+                </td>
+
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="px-5 py-12 text-center text-stone-400">
+            <span class="material-symbols-outlined text-4xl mb-2 opacity-40 block">upload_file</span>
+            <p class="text-sm font-medium">No document uploads recorded yet.</p>
+            <p class="text-xs mt-1">Upload an agreement document for a customer to see records here.</p>
+          </div>
+          {% endif %}
+          {% if upload_history %}
+          <div class="px-5 py-2.5 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-[11px] text-stone-400 font-medium">{{ upload_history|length }} upload record{{ 's' if upload_history|length != 1 }}</span>
+            <div class="flex items-center gap-3 text-[11px] text-stone-400">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Active</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Used (agreement submitted)</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-stone-400"></span> Replaced</span>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ===================== CREDIT PACKS EDITOR MODAL ===================== -->
+<!-- Embed pricing data for JS population -->
+<script>
+  const _defaultPacks = {{ default_packs | tojson }};
+  const _customerPacks = {{ customer_credit_packs | tojson }};
+
+  function calcPackTotal(key) {
+    var creditsEl = document.getElementById('pc_' + key);
+    var pprEl     = document.getElementById('ppr_' + key);
+    var totalEl   = document.getElementById('total_' + key);
+    if (!totalEl) return;
+    var credits = parseFloat(creditsEl ? creditsEl.value : 0) || 0;
+    var ppr     = parseFloat(pprEl ? pprEl.value : 0) || 0;
+    if (credits > 0 && ppr > 0) {
+      var base  = credits * ppr;
+      var total = base * 1.18;
+      totalEl.textContent = '₹' + total.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    } else {
+      totalEl.textContent = '—';
+    }
+  }
+
+  // Attach live calculation to credits and ppr inputs for all non-custom packs
+  document.addEventListener('DOMContentLoaded', function () {
+    _defaultPacks.forEach(function (pack) {
+      if (pack.custom) return;
+      ['pc_', 'ppr_'].forEach(function (prefix) {
+        var el = document.getElementById(prefix + pack.key);
+        if (el) el.addEventListener('input', function () { calcPackTotal(pack.key); });
+      });
+      calcPackTotal(pack.key);
+    });
+
+    /* ---- Pack focus lock: when admin edits a pack, lock all others ---- */
+    var packRows   = Array.prototype.slice.call(document.querySelectorAll('#packRows > div'));
+    var activeKey  = null;
+
+    function getPackKey(row) {
+      var inp = row.querySelector('input[name^="pack_name_"]');
+      return inp ? inp.name.replace('pack_name_', '') : null;
+    }
+
+    function lockOthers(focusedKey) {
+      if (activeKey === focusedKey) return;
+      activeKey = focusedKey;
+      packRows.forEach(function (row) {
+        var key = getPackKey(row);
+        if (key === focusedKey) {
+          row.style.opacity   = '1';
+          row.style.pointerEvents = 'auto';
+          row.style.outline   = '2px solid #dc2626';
+          row.style.borderRadius = '12px';
+        } else {
+          row.style.opacity   = '0.35';
+          row.style.pointerEvents = 'none';
+          row.style.outline   = 'none';
+        }
+      });
+    }
+
+    function unlockAll() {
+      activeKey = null;
+      packRows.forEach(function (row) {
+        row.style.opacity   = '1';
+        row.style.pointerEvents = 'auto';
+        row.style.outline   = 'none';
+      });
+    }
+
+    packRows.forEach(function (row) {
+      var key = getPackKey(row);
+      // Lock others on focus of any input inside this row
+      row.querySelectorAll('input, select, textarea').forEach(function (el) {
+        el.addEventListener('focus', function () { lockOthers(key); });
+      });
+    });
+
+    // Add a clear/reset button to unlock — inject it next to Save button
+    var actionBar = document.querySelector('#packsForm .flex.items-center.justify-end');
+    if (actionBar) {
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'px-4 py-2 border border-stone-300 bg-white hover:bg-stone-50 text-stone-600 rounded text-xs font-semibold flex items-center gap-1';
+      clearBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]">lock_open</span> Select Different Pack';
+      clearBtn.addEventListener('click', unlockAll);
+      actionBar.insertBefore(clearBtn, actionBar.querySelector('button[type="button"]'));
+    }
+  });
+</script>
+
+<div id="packsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm" data-packs-close></div>
+  <div class="relative bg-white w-full max-w-2xl rounded-xl shadow-2xl border border-stone-200 animate-fade overflow-y-auto max-h-[92vh]">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-stone-50 sticky top-0 z-10">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-red-600">sell</span>
+        <div>
+          <h2 class="text-sm font-bold text-stone-900">Set Customer Credit Pack Pricing</h2>
+          <p class="text-[10px] text-stone-400 mt-0.5">Pricing is set per customer and overrides the default rates.</p>
+        </div>
+      </div>
+      <button type="button" class="text-stone-400 hover:text-stone-700" data-packs-close>
+        <span class="material-symbols-outlined mr-3">close</span>
+      </button>
+    </div>
+
+    <form method="POST" action="/admin-credit-packs" class="p-5 space-y-4" id="packsForm">
+      <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+      <!-- Customer selector -->
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Customer</label>
+        <select id="packCustomerSelect" name="customer_email" required
+                class="w-full text-sm rounded px-3 py-2 border border-stone-300 bg-white text-stone-800 focus:border-red-500 focus:ring-1 focus:ring-red-500">
+          <option value="" disabled selected>— Select a customer —</option>
+          {% for u in all_users %}
+          <option value="{{ u.email }}">{{ u.company or u.username }} ({{ u.email }})</option>
+          {% endfor %}
+        </select>
+        <p class="text-[10px] text-stone-400 mt-1" id="packsCurrentNote"></p>
+      </div>
+
+      <!-- Pack rows (same keys as DEFAULT_CREDIT_PACKS) -->
+      <div class="space-y-4" id="packRows">
+        {% for pack in default_packs %}
+        <div class="border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
+
+          <!-- Pack header -->
+          <div class="flex items-center gap-2 px-4 py-2.5 bg-stone-50 border-b border-stone-200">
+            <span class="material-symbols-outlined text-red-500 text-[17px]">{% if pack.custom %}tune{% else %}package_2{% endif %}</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-600">{{ pack.name }}</span>
+          </div>
+
+          <!-- Section 1 — Pack Configuration -->
+          <div class="px-4 py-3">
+            <p class="text-[9px] font-bold uppercase tracking-widest text-stone-400 mb-2">Pack Configuration</p>
+            <div class="grid gap-3 {{ 'grid-cols-2' if pack.custom else 'grid-cols-3' }}">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">Pack Name</label>
+                <input type="text" id="pn_{{ pack.key }}" name="pack_name_{{ pack.key }}" value="{{ pack.name }}" required
+                       class="w-full text-sm rounded px-2.5 py-1.5 border border-stone-300 bg-stone-50 focus:bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500"/>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">{{ 'Min Credits' if pack.custom else 'Credits' }}</label>
+                <input type="number" id="pc_{{ pack.key }}" name="pack_credits_{{ pack.key }}" value="{{ pack.credits }}" min="1" required
+                       class="w-full text-sm rounded px-2.5 py-1.5 border border-stone-300 bg-stone-50 focus:bg-white focus:border-red-500 focus:ring-1 focus:ring-red-500"/>
+              </div>
+              <input type="hidden" name="pack_rate_{{ pack.key }}" value="{{ pack.rate }}">
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-stone-200 mx-4"></div>
+
+          <!-- Section 2 — Pricing & Billing -->
+          <div class="px-4 py-3 bg-violet-50/40">
+            <p class="text-[9px] font-bold uppercase tracking-widest text-violet-400 mb-2">Pricing &amp; Billing</p>
+            <div class="grid gap-3 {% if pack.custom %}grid-cols-1{% else %}grid-cols-2{% endif %}">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-violet-500 mb-1">Price per Report (&#8377;)</label>
+                <input type="number" id="ppr_{{ pack.key }}" name="pack_ppr_{{ pack.key }}"
+                       value="{{ pack.price_per_report if pack.price_per_report else '' }}" min="0" placeholder="e.g. 380"
+                       class="w-full text-sm rounded px-2.5 py-1.5 border border-violet-200 bg-white focus:border-violet-500 focus:ring-1 focus:ring-violet-400"/>
+              </div>
+              {% if not pack.custom %}
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-600 mb-1">Total Amount (incl. 18% GST)</label>
+                <div id="total_{{ pack.key }}" class="w-full text-sm rounded px-2.5 py-1.5 border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold min-h-[34px] flex items-center">—</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+        <button type="button" data-packs-close class="px-4 py-2 border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 rounded text-xs font-semibold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">save</span> Save for This Customer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== UPLOAD AGREEMENT DOC MODAL ===================== -->
+<div id="uploadDocModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm" data-doc-close></div>
+  <div class="relative bg-white w-full max-w-lg rounded-xl shadow-2xl border border-stone-200 animate-fade overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-stone-50">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-red-600">upload_file</span>
+        <h2 class="text-sm font-bold text-stone-900">Upload Agreement Document</h2>
+      </div>
+      <button type="button" class="text-stone-400 hover:text-stone-700" data-doc-close>
+        <span class="material-symbols-outlined mr-3">close</span>
+      </button>
+    </div>
+
+    <form method="POST" action="/admin-agreement-upload" enctype="multipart/form-data" class="p-5 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+      <p class="text-xs text-stone-500 leading-relaxed">
+        Upload the Word agreement document (.docx / .doc) for a specific customer. They will be able to download it inside <strong>My Agreements &rarr; Create New Agreement</strong>,
+        review it, fill their credential fields, sign, and submit. Uploading again replaces the previous document for that customer.
+      </p>
+
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Customer Name</label>
+        <select name="email" required class="w-full text-sm rounded px-3 py-2 border border-stone-300 bg-white text-stone-800 focus:border-red-500 focus:ring-1 focus:ring-red-500">
+          <option value="" disabled selected>— Select a customer —</option>
+          {% for u in all_users %}
+          <option value="{{ u.email }}">{{ u.company or u.username }} ({{ u.email }})</option>
+          {% endfor %}
+        </select>
+        <p class="text-[10px] text-stone-400 mt-1">All registered customers from the database.</p>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Agreement Word Document</label>
+        <input type="file" name="agreement_doc" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" required
+               class="w-full text-sm text-stone-700 file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-red-600 file:text-white file:text-xs file:font-semibold hover:file:bg-red-700 file:cursor-pointer"/>
+        <p class="text-[10px] text-stone-400 mt-1">Accepted: .docx, .doc</p>
+      </div>
+
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-doc-close class="px-4 py-2 border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 rounded text-xs font-semibold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">cloud_upload</span> Upload
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Generic modal helper
+  function bindModal(modalId, openBtnId, closeAttr) {
+    const modal = document.getElementById(modalId);
+    const openBtn = document.getElementById(openBtnId);
+    if (!modal || !openBtn) return;
+    const open = () => modal.classList.remove('hidden');
+    const close = () => modal.classList.add('hidden');
+    openBtn.addEventListener('click', open);
+    modal.querySelectorAll('[' + closeAttr + ']').forEach(el => el.addEventListener('click', close));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+  bindModal('packsModal',     'openPacksBtn',     'data-packs-close');
+  bindModal('uploadDocModal', 'openUploadDocBtn',  'data-doc-close');
+
+  // Populate pack fields when a customer is selected
+  (function () {
+    const sel = document.getElementById('packCustomerSelect');
+    const note = document.getElementById('packsCurrentNote');
+    if (!sel) return;
+
+    function populatePacks(email) {
+      const packs = (email && _customerPacks[email]) ? _customerPacks[email] : _defaultPacks;
+      const hasCustom = email && !!_customerPacks[email];
+      if (note) note.textContent = hasCustom
+        ? '✓ This customer has custom pricing — shown below.'
+        : 'No custom pricing set yet — showing global defaults.';
+      packs.forEach(function (pack) {
+        const nameEl    = document.getElementById('pn_' + pack.key);
+        const creditsEl = document.getElementById('pc_' + pack.key);
+        const rateEl    = document.getElementById('pr_' + pack.key);
+        const pprEl     = document.getElementById('ppr_' + pack.key);
+        if (nameEl)    nameEl.value    = pack.name;
+        if (creditsEl) creditsEl.value = pack.credits;
+        if (rateEl)    rateEl.value    = pack.rate;
+        if (pprEl)     pprEl.value     = pack.price_per_report || '';
+        if (!pack.custom) calcPackTotal(pack.key);
+      });
+    }
+
+    sel.addEventListener('change', function () { populatePacks(this.value); });
+  })();
+</script>
+
+<script>
+  const searchInput = document.getElementById('agreementSearch');
+  const rows = Array.from(document.querySelectorAll('.agr-row'));
+  const pendingCards = Array.from(document.querySelectorAll('.agr-pending-card'));
+  const noResults = document.getElementById('noResultsRow');
+  const visibleCount = document.getElementById('visibleCount');
+  const pendingNoResults = document.getElementById('pendingNoResults');
+
+  function matches(el, query) {
+    const company = el.getAttribute('data-company') || '';
+    const email   = el.getAttribute('data-email')   || '';
+    const id      = el.getAttribute('data-id')      || '';
+    return !query || company.includes(query) || id.includes(query) || email.includes(query);
+  }
+
+  function filterTable() {
+    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    let visible = 0;
+    rows.forEach(row => {
+      const show = matches(row, query);
+      row.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    if (noResults) noResults.classList.toggle('hidden', visible > 0 || rows.length === 0);
+    if (visibleCount) visibleCount.textContent = visible;
+
+    let pendingVisible = 0;
+    pendingCards.forEach(card => {
+      const show = matches(card, query);
+      card.style.display = show ? '' : 'none';
+      if (show) pendingVisible++;
+    });
+    if (pendingNoResults) pendingNoResults.classList.toggle('hidden', pendingVisible > 0 || pendingCards.length === 0);
+  }
+
+  if (searchInput) searchInput.addEventListener('input', filterTable);
+</script>
+
+<script>
+  // ── Credit Extension Accept / Reject ──────────────────────────────────────
+  function extRequest(url, btn, action) {
+    const agreementId = btn.dataset.agreementId;
+    const userEmail   = btn.dataset.userEmail;
+    const months      = parseInt(btn.dataset.months, 10);
+    const row         = document.getElementById(btn.dataset.row);
+    const msg         = row ? row.querySelector('.ext-row-msg') : null;
+
+    btn.disabled = true;
+    const siblingBtns = row ? row.querySelectorAll('.ext-accept-btn, .ext-reject-btn') : [];
+    siblingBtns.forEach(b => b.disabled = true);
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.csrfToken },
+      body: JSON.stringify({ agreement_id: agreementId, user_email: userEmail, months_requested: months })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        if (row) {
+          row.style.opacity = '0.5';
+          row.style.transition = 'opacity 0.3s';
+        }
+        if (msg) {
+          msg.classList.remove('hidden');
+          if (action === 'accept') {
+            msg.style.color = '#065f46';
+            msg.textContent = '✓ Accepted — expiry extended to ' + (data.new_expiry || '');
+          } else {
+            msg.style.color = '#991b1b';
+            msg.textContent = '✗ Rejected';
+          }
+        }
+        siblingBtns.forEach(b => { b.style.display = 'none'; });
+      } else {
+        if (msg) {
+          msg.classList.remove('hidden');
+          msg.style.color = '#991b1b';
+          msg.textContent = data.error || 'Failed. Please try again.';
+        }
+        siblingBtns.forEach(b => b.disabled = false);
+      }
+    })
+    .catch(() => {
+      if (msg) {
+        msg.classList.remove('hidden');
+        msg.style.color = '#991b1b';
+        msg.textContent = 'Network error. Please try again.';
+      }
+      siblingBtns.forEach(b => b.disabled = false);
+    });
+  }
+
+  document.querySelectorAll('.ext-accept-btn').forEach(btn => {
+    btn.addEventListener('click', () => extRequest('/admin-accept-credit-extension', btn, 'accept'));
+  });
+  document.querySelectorAll('.ext-reject-btn').forEach(btn => {
+    btn.addEventListener('click', () => extRequest('/admin-reject-credit-extension', btn, 'reject'));
+  });
+
+  // ── Admin Direct Credit Expiry Extension ────────────────────────────────────
+  function toggleExtendPanel(panelId) {
+    var panel = document.getElementById(panelId);
+    if (!panel) return;
+    panel.classList.toggle('hidden');
+  }
+
+  function adminExtendExpiry(userEmail, selectId, msgId, btn) {
+    var months = parseInt(document.getElementById(selectId).value, 10);
+    var msgEl  = document.getElementById(msgId);
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:13px">progress_activity</span> Extending…';
+    if (msgEl) { msgEl.className = 'hidden text-[11px] font-semibold mt-2'; msgEl.textContent = ''; }
+
+    fetch('/admin-extend-credit-expiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.csrfToken },
+      body: JSON.stringify({ user_email: userEmail, extend_months: months })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        if (msgEl) {
+          msgEl.className = 'text-[11px] font-semibold mt-2 text-emerald-700';
+          msgEl.textContent = '✓ Extended to ' + (data.new_expiry || 'updated');
+        }
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:13px">check_circle</span> Done';
+        btn.classList.replace('bg-blue-600','bg-emerald-600');
+        btn.classList.replace('hover:bg-blue-700','hover:bg-emerald-700');
+      } else {
+        if (msgEl) {
+          msgEl.className = 'text-[11px] font-semibold mt-2 text-rose-700';
+          msgEl.textContent = data.error || 'Failed. Please try again.';
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:13px">send</span> Extend';
+      }
+    })
+    .catch(() => {
+      if (msgEl) {
+        msgEl.className = 'text-[11px] font-semibold mt-2 text-rose-700';
+        msgEl.textContent = 'Network error. Please try again.';
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:13px">send</span> Extend';
+    });
+  }
+</script>
+
+</body>
+</html>

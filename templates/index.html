@@ -1,0 +1,375 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>TrustShield 360 | The Future of Risk Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Three.js for Financial Data Visualization -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+    body { 
+        font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+        -webkit-font-smoothing: antialiased; 
+        -moz-osx-font-smoothing: grayscale;
+        background-color: #ffffff;
+        color: #000000;
+        /* Cherry Red Gradient Hint */
+        background-image: 
+            radial-gradient(circle at 85% 50%, rgba(210, 4, 45, 0.07) 0%, transparent 50%),
+            radial-gradient(circle at 15% -10%, rgba(210, 4, 45, 0.03) 0%, transparent 50%),
+            radial-gradient(circle at 20% 80%, rgba(210, 4, 45, 0.05) 0%, transparent 40%);
+        overflow-x: hidden;
+    }
+
+    /* Orbit Animations */
+    @keyframes spin-ring { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes counter-spin { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes spin-ring-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes counter-spin-reverse { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .ring-spin { animation: spin-ring 20s linear infinite; }
+    .counter-spin { animation: counter-spin 20s linear infinite; }
+    .ring-spin-reverse { animation: spin-ring-reverse 25s linear infinite; }
+    .counter-spin-reverse { animation: counter-spin-reverse 25s linear infinite; }
+    
+    /* Core Pulse */
+    @keyframes pulse-core {
+        0%, 100% { transform: scale(0.98); }
+        50% { transform: scale(1.02); }
+    }
+    .core-pulse { animation: pulse-core 4s ease-in-out infinite; }
+
+    /* Lighting Sweep Text - High Contrast */
+    .shine-text {
+        background: linear-gradient(90deg, #000000 40%, #ff3131 50%, #000000 60%);
+        background-size: 300% auto;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: shine 3s linear infinite;
+    }
+    @keyframes shine {
+        0% { background-position: 150% center; }
+        100% { background-position: -50% center; }
+    }
+</style>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    brand: {
+                        300: '#fca5a5',
+                        400: '#f87171',
+                        500: '#ef4444',
+                        600: '#ff3131', /* Core Red */
+                        700: '#dc2626',
+                    },
+                    cherry: {
+                        500: '#D2042D' /* Cherry Red */
+                    }
+                }
+            }
+        }
+    }
+</script>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-brand-600 selection:text-white relative overflow-hidden">
+    
+    <!-- 3D Network Constellation Background -->
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none opacity-60"></div>
+    
+    <!-- Minimalist High-Contrast Header -->
+    <header class="w-full flex justify-between items-center px-8 py-8 max-w-[1500px] mx-auto absolute top-0 left-0 right-0 z-50">
+        <div class="flex items-center gap-3 cursor-pointer">
+            <div class="w-8 h-8 bg-brand-600 rounded-md flex items-center justify-center text-white font-black text-xs tracking-tighter">T36</div>
+            <span class="font-bold text-black tracking-wide text-sm">TrustShield</span>
+            </div>
+        <nav class="hidden md:flex gap-8 text-sm font-bold text-stone-400">
+            <a href="#solutions" class="hover:text-black transition-colors">Solutions</a>
+            <a href="#platform" class="hover:text-black transition-colors">Platform</a>
+            <a href="#blog" class="hover:text-black transition-colors">Blog</a>
+            <a href="#pricing" class="hover:text-black transition-colors">Pricing</a>
+        </nav>
+        <div class="flex items-center gap-6">
+            <a href="/signin" class="text-sm font-bold text-black hover:text-brand-600 transition-colors">Log In</a>
+            <a href="/signup" class="bg-brand-600 text-white text-sm font-bold px-6 py-2 rounded-full shadow-[0_5px_15px_rgba(255,49,49,0.3)] hover:shadow-[0_8px_20px_rgba(255,49,49,0.4)] hover:bg-black transition-all">Join Now</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full flex flex-col items-center justify-center pt-28 pb-32 relative overflow-hidden">
+        
+        <div class="max-w-[1400px] w-full mx-auto px-8 grid lg:grid-cols-2 gap-12 items-center relative z-10 min-h-[700px]">
+            
+            <!-- Left Side: Typography & CTA -->
+            <div class="relative z-20 pt-10 lg:pt-0">
+                <h1 class="text-[3.5rem] sm:text-[4rem] lg:text-[4.5rem] font-black tracking-tight text-black leading-[1.05] mb-8 max-w-[600px]">
+                    Unlock Absolute Risk Intelligence You Thought Was Impossible <span class="text-stone-300">–</span>
+                    <span class="text-brand-600">Now Just One Click Away!</span>
+                </h1>
+                
+                <div class="flex items-center gap-6 mt-12 relative inline-block">
+                    <button class="bg-brand-600 hover:bg-black text-white rounded-full px-8 py-4 flex items-center gap-3 font-bold transition-all shadow-[0_10px_20px_rgba(255,49,49,0.2)] hover:shadow-[0_10px_25px_rgba(0,0,0,0.2)] group">
+                        Start Project <span class="text-white font-bold text-xl leading-none group-hover:translate-x-1 transition-transform">›</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Right Side: The T360 Orbit UI -->
+            <div class="relative w-full h-[600px] flex items-center justify-center lg:justify-end z-10 pointer-events-none mt-20 lg:mt-0">
+
+                <!-- Center Anchor -->
+                <div class="absolute left-1/2 lg:left-[60%] top-1/2 w-0 h-0 pointer-events-auto">
+                    
+                    <!-- Center "TrustShield360" Core -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-20">
+                        <div class="w-32 h-32 bg-brand-600/10 rounded-full absolute -z-10 blur-xl"></div>
+                        <h2 class="text-3xl sm:text-4xl font-black tracking-tight shine-text whitespace-nowrap drop-shadow-[0_5px_15px_rgba(255,49,49,0.15)]">
+                            TrustShield360
+                        </h2>
+                    </div>
+
+                    <!-- RING 1 (Inner) - Scaled Down -->
+                    <div class="absolute -inset-[130px] rounded-full ring-spin border border-dashed border-brand-600/20">
+                        <div class="absolute inset-0" style="transform: rotate(0deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin">
+                                    <div class="w-12 h-12 bg-brand-600 rounded-2xl flex items-center justify-center shadow-[0_10px_20px_rgba(255,49,49,0.3)] hover:scale-110 transition-transform cursor-pointer">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RING 2 - Scaled Down -->
+                    <div class="absolute -inset-[210px] rounded-full ring-spin-reverse border border-dashed border-brand-600/20">
+                        <!-- Node 2.1 (Minimal Black Circle) -->
+                        <div class="absolute inset-0" style="transform: rotate(120deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin-reverse">
+                                    <div style="transform: rotate(-120deg);">
+                                        <div class="w-10 h-10 bg-black rounded-full flex items-center justify-center shadow-[0_8px_15px_rgba(0,0,0,0.2)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Node 2.2 (Red Squircle) -->
+                        <div class="absolute inset-0" style="transform: rotate(-45deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin-reverse">
+                                    <div style="transform: rotate(45deg);">
+                                        <div class="w-14 h-14 bg-brand-600 rounded-2xl flex items-center justify-center shadow-[0_12px_25px_rgba(255,49,49,0.3)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RING 3 - Scaled Down -->
+                    <div class="absolute -inset-[300px] rounded-full ring-spin border border-dashed border-brand-600/20" style="animation-duration: 35s;">
+                        <!-- Node 3.1 (Minimal Black Circle) -->
+                        <div class="absolute inset-0" style="transform: rotate(60deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin" style="animation-duration: 35s;">
+                                    <div style="transform: rotate(-60deg);">
+                                        <div class="w-10 h-10 bg-black rounded-full flex items-center justify-center shadow-[0_8px_15px_rgba(0,0,0,0.2)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Node 3.2 (Red Squircle) -->
+                        <div class="absolute inset-0" style="transform: rotate(210deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin" style="animation-duration: 35s;">
+                                    <div style="transform: rotate(-210deg);">
+                                        <div class="w-14 h-14 bg-brand-600 rounded-2xl flex items-center justify-center shadow-[0_12px_25px_rgba(255,49,49,0.3)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RING 4 (Outer) - Scaled Down -->
+                    <div class="absolute -inset-[390px] rounded-full ring-spin-reverse border border-dashed border-brand-600/20" style="animation-duration: 45s;">
+                        <!-- Node 4.1 (Red Squircle) -->
+                        <div class="absolute inset-0" style="transform: rotate(-90deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin-reverse" style="animation-duration: 45s;">
+                                    <div style="transform: rotate(90deg);">
+                                        <div class="w-14 h-14 bg-brand-600 rounded-2xl flex items-center justify-center shadow-[0_12px_25px_rgba(255,49,49,0.3)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Node 4.2 (Minimal Black Circle) -->
+                        <div class="absolute inset-0" style="transform: rotate(45deg);">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                <div class="counter-spin-reverse" style="animation-duration: 45s;">
+                                    <div style="transform: rotate(-45deg);">
+                                        <div class="w-10 h-10 bg-black rounded-full flex items-center justify-center shadow-[0_8px_15px_rgba(0,0,0,0.2)] cursor-pointer hover:scale-110 transition-transform">
+                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Three.js Interactive Network Constellation -->
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const particleCount = 200;
+        const r = 35; // Sphere radius
+        
+        const particles = new Float32Array(particleCount * 3);
+        const velocities = [];
+        
+        for (let i = 0; i < particleCount; i++) {
+            particles[i*3] = (Math.random() - 0.5) * r * 2;
+            particles[i*3+1] = (Math.random() - 0.5) * r * 2;
+            particles[i*3+2] = (Math.random() - 0.5) * r * 2;
+            
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.04,
+                y: (Math.random() - 0.5) * 0.04,
+                z: (Math.random() - 0.5) * 0.04
+            });
+        }
+        
+        const pGeometry = new THREE.BufferGeometry();
+        pGeometry.setAttribute('position', new THREE.BufferAttribute(particles, 3));
+        
+        const pMaterial = new THREE.PointsMaterial({
+            color: 0xD2042D, // Cherry Red
+            size: 0.2,
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const pointCloud = new THREE.Points(pGeometry, pMaterial);
+        scene.add(pointCloud);
+        
+        // Lines
+        const lGeometry = new THREE.BufferGeometry();
+        const lPositions = new Float32Array(particleCount * particleCount * 3);
+        lGeometry.setAttribute('position', new THREE.BufferAttribute(lPositions, 3));
+        
+        const lMaterial = new THREE.LineBasicMaterial({
+            color: 0xD2042D, // Cherry Red
+            transparent: true,
+            opacity: 0.25,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const linesMesh = new THREE.LineSegments(lGeometry, lMaterial);
+        scene.add(linesMesh);
+        
+        camera.position.z = 25;
+
+        // Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+        
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.05;
+            mouseY = (event.clientY - windowHalfY) * 0.05;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Camera follow mouse smoothly for interactive parallax
+            targetX = mouseX * 0.5;
+            targetY = mouseY * 0.5;
+            camera.position.x += (targetX - camera.position.x) * 0.02;
+            camera.position.y += (-targetY - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            
+            const positions = pointCloud.geometry.attributes.position.array;
+            let lineIndex = 0;
+            
+            // Update node positions
+            for (let i = 0; i < particleCount; i++) {
+                positions[i*3] += velocities[i].x;
+                positions[i*3+1] += velocities[i].y;
+                positions[i*3+2] += velocities[i].z;
+                
+                // Bounds check (bounce off invisible volume)
+                if (Math.abs(positions[i*3]) > r) velocities[i].x *= -1;
+                if (Math.abs(positions[i*3+1]) > r) velocities[i].y *= -1;
+                if (Math.abs(positions[i*3+2]) > r) velocities[i].z *= -1;
+            }
+            
+            // Connect nearby nodes to form constellation
+            const maxDistance = 7.5;
+            
+            for (let i = 0; i < particleCount; i++) {
+                for (let j = i + 1; j < particleCount; j++) {
+                    const dx = positions[i*3] - positions[j*3];
+                    const dy = positions[i*3+1] - positions[j*3+1];
+                    const dz = positions[i*3+2] - positions[j*3+2];
+                    const distSq = dx*dx + dy*dy + dz*dz;
+                    
+                    if (distSq < maxDistance * maxDistance) {
+                        lPositions[lineIndex++] = positions[i*3];
+                        lPositions[lineIndex++] = positions[i*3+1];
+                        lPositions[lineIndex++] = positions[i*3+2];
+                        
+                        lPositions[lineIndex++] = positions[j*3];
+                        lPositions[lineIndex++] = positions[j*3+1];
+                        lPositions[lineIndex++] = positions[j*3+2];
+                    }
+                }
+            }
+            
+            pointCloud.geometry.attributes.position.needsUpdate = true;
+            linesMesh.geometry.setDrawRange(0, lineIndex / 3);
+            linesMesh.geometry.attributes.position.needsUpdate = true;
+            
+            // Overall slow rotation for elegance
+            scene.rotation.y += 0.001;
+            scene.rotation.x += 0.0005;
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

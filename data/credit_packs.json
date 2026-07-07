@@ -1,0 +1,38 @@
+[
+    {
+        "key": "standard",
+        "name": "Standard Pack",
+        "credits": 1,
+        "rate": 0,
+        "custom": false,
+        "admin_price": true
+    },
+    {
+        "key": "starter",
+        "name": "Starter Pack",
+        "credits": 10,
+        "rate": 400,
+        "custom": false
+    },
+    {
+        "key": "growth",
+        "name": "Growth Pack",
+        "credits": 30,
+        "rate": 380,
+        "custom": false
+    },
+    {
+        "key": "enterprise",
+        "name": "Enterprise Pack",
+        "credits": 50,
+        "rate": 350,
+        "custom": false
+    },
+    {
+        "key": "custom",
+        "name": "Custom Pack",
+        "credits": 50,
+        "rate": 0,
+        "custom": true
+    }
+]

@@ -1,0 +1,154 @@
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  color: #1a1a1a;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 260px;
+  height: 100vh;
+  padding: 28px 20px;
+  background: #fff;
+  border-right: 1px solid #e2e7f1;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-top-section {
+  padding-bottom: 30px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.admin-logo img {
+  width: 126px;
+  height: auto;
+  object-fit: contain;
+}
+
+.admin-nav-left {
+  padding-top: 26px;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Custom slim scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #e2e7f1 transparent;
+}
+
+.admin-nav-left::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-nav-left::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-nav-left::-webkit-scrollbar-thumb {
+  background-color: #d1d5db;
+  border-radius: 99px;
+}
+
+.admin-nav-left::-webkit-scrollbar-thumb:hover {
+  background-color: #9ca3af;
+}
+
+.admin-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-nav-links a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 14px 16px;
+  color: #475569;
+  border-radius: 14px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-nav-links a .material-symbols-outlined {
+  margin-right: 0;
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+  color: currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-nav-links a:hover,
+.admin-nav-links a.active {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.admin-nav-links a.active {
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.14);
+}
+
+.admin-bottom-section {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-badge .material-symbols-outlined {
+  font-size: 21px;
+}
+
+.admin-main {
+  margin-left: 260px;
+}
+
+@media (max-width: 900px) {
+  .admin-navbar {
+    width: 220px;
+    padding: 24px 16px;
+  }
+
+  .admin-main {
+    margin-left: 220px;
+  }
+}
+
+/* User Theme Overrides (Red) for Employee Navbar */
+body[data-theme="user"] .admin-nav-links a:hover,
+body[data-theme="user"] .admin-nav-links a.active {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+body[data-theme="user"] .admin-nav-links a.active {
+  box-shadow: 0 12px 24px rgba(220, 38, 38, 0.14);
+}
+
+body[data-theme="user"] .admin-badge {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}

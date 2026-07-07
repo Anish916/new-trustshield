@@ -1,0 +1,38 @@
+.glow-effect:hover {
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.28);
+        }
+
+.text-vibrant-red {
+  color: #2563eb !important;
+}
+
+.focus\:ring-vibrant-red:focus,
+.focus\:border-vibrant-red:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+}
+
+/* Overview Card Enhancements */
+#totalRequestCard, #pendingRequestCard, #completedRequestCard, #deliveredRequestCard {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scale-\[1\.02\] {
+    transform: scale(1.02);
+}
+
+/* Horizontal scrollbar for the dashboard table */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+}
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

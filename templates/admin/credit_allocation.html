@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Credit Allocation – {{ agr.company_name }} | CRMPro Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+  <link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+  <style>
+    @keyframes fade-in-up { 0%{opacity:0;transform:translateY(12px)} 100%{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fade-in-up 0.4s ease-out both; }
+    .anim-row { animation: fade-in-up 0.35s ease-out both; }
+    .anim-row:nth-child(1){animation-delay:.04s}.anim-row:nth-child(2){animation-delay:.08s}
+    .anim-row:nth-child(3){animation-delay:.12s}.anim-row:nth-child(4){animation-delay:.16s}
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 0 3px rgba(220,38,38,.10);
+      border-color: #dc2626 !important;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 h-screen overflow-hidden flex antialiased" style="font-family:'Inter',sans-serif;">
+<div class="flex h-full w-full">
+
+  <!-- SideNavBar -->
+  <aside class="admin-navbar hidden md:flex">
+    <div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+    <div class="admin-nav-left">
+      <nav class="admin-nav-links">
+        <a href="/admin-dashboard"><span class="material-symbols-outlined" data-icon="dashboard">dashboard</span><span>Overview</span></a>
+        <a href="/admin-requests"><span class="material-symbols-outlined" data-icon="message">message</span><span>Requests Received</span></a>
+        <a href="/admin-incoming-records"><span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span><span>Incoming Records</span></a>
+        <a href="/admin-companies"><span class="material-symbols-outlined" data-icon="corporate_fare">corporate_fare</span><span>Search</span></a>
+        <a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log"><span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span><span>Credit log</span></a>
+        <a href="/admin-add-credits"><span class="material-symbols-outlined" data-icon="add_card">add_card</span><span>Add credits</span></a>
+        <a href="/admin-add-employee"><span class="material-symbols-outlined" data-icon="person_add">person_add</span><span>Employee</span></a>
+        <a class="active" href="/admin-agreements"><span class="material-symbols-outlined" data-icon="description">description</span><span>Agreements</span></a>        <a href="/admin-audit-log"><span class="material-symbols-outlined" data-icon="history">history</span><span>Audit Log</span></a>
+        <a href="/logout"><span class="material-symbols-outlined" data-icon="logout">logout</span><span>Logout</span></a>
+      </nav>
+    </div>
+    <div class="admin-bottom-section"><div class="admin-badge"><span class="material-symbols-outlined mr-3">admin_panel_settings</span><span>Admin Console</span></div></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main flex-1 overflow-y-auto bg-stone-50">
+    <div class="max-w-[1100px] mx-auto px-6 lg:px-10 py-8 space-y-7">
+
+      <!-- Breadcrumb & Header -->
+      <div class="fade-up">
+        <div class="flex items-center gap-2 text-sm text-stone-400 mb-3">
+          <a href="/admin-agreements" class="hover:text-red-600 transition-colors font-medium">Agreements</a>
+          <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span>
+          <a href="/admin-agreement/{{ agr.id }}" class="hover:text-red-600 transition-colors font-medium">{{ agr.agreement_id }}</a>
+          <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span>
+          <span class="text-stone-600 font-semibold">Credit Allocation</span>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-200/60 flex-shrink-0">
+            <span class="material-symbols-outlined text-white" style="font-size:24px;font-variation-settings:'FILL' 1">toll</span>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-stone-900 tracking-tight">Allocate Credits</h1>
+            <p class="text-sm text-stone-500 mt-0.5">Manually allocate report credits to <span class="font-semibold text-stone-700">{{ agr.company_name }}</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-col layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+        <!-- LEFT: Allocation Form (3 cols) -->
+        <div class="lg:col-span-3 space-y-5">
+
+          <!-- Customer Info Card -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 fade-up" style="animation-delay:.05s">
+            <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Customer Information</p>
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-stone-100 to-stone-200 flex items-center justify-center text-lg font-bold text-stone-600 flex-shrink-0">
+                {{ (agr.company_name or 'C')[0]|upper }}
+              </div>
+              <div class="grid grid-cols-2 gap-x-6 gap-y-3 flex-1">
+                <div>
+                  <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider">Company</p>
+                  <p class="text-sm font-bold text-stone-900 mt-0.5">{{ agr.company_name }}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider">Agreement ID</p>
+                  <p class="text-sm font-bold text-red-600 mt-0.5">{{ agr.agreement_id }}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider">Contact</p>
+                  <p class="text-sm font-medium text-stone-700 mt-0.5">{{ agr.contact_person }}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-stone-400 uppercase font-bold tracking-wider">Current Status</p>
+                  <p class="mt-0.5">
+                    {% if agr.status == 'Approved' %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{{ agr.status }}</span>
+                    {% elif agr.status == 'Pending Verification' %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>{{ agr.status }}</span>
+                    {% else %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-600">{{ agr.status }}</span>
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Credits Banner -->
+          <div class="bg-gradient-to-r from-red-600 to-red-700 rounded-2xl shadow-lg shadow-red-200/50 p-6 fade-up" style="animation-delay:.07s">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-red-200 text-xs font-bold uppercase tracking-widest mb-1">Current Credit Balance</p>
+                <p class="text-4xl font-extrabold text-white tabular-nums">{{ "{:,}".format(agr.credits) }}</p>
+                <p class="text-red-300 text-xs mt-1">Report credits available to this account</p>
+              </div>
+              <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
+                <span class="material-symbols-outlined text-white" style="font-size:36px;font-variation-settings:'FILL' 1">toll</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Allocation Form -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden fade-up" style="animation-delay:.09s">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center gap-2">
+              <span class="material-symbols-outlined text-red-500" style="font-size:20px;font-variation-settings:'FILL' 1">add_card</span>
+              <p class="font-bold text-stone-800 text-sm">Allocate Credits</p>
+            </div>
+            <form action="/admin-credit-allocation/{{ agr.id }}" method="POST" class="p-6 space-y-4">
+              <input name="csrf_token" type="hidden" value="{{ session.get('csrf_token', '') }}">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Credits to Allocate -->
+                <div class="sm:col-span-2">
+                  <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1.5">Credits to Allocate *</label>
+                  <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" style="font-size:18px;font-variation-settings:'FILL' 1">toll</span>
+                    <input type="number" name="credits_to_add" id="creditsInput" min="1" placeholder="e.g. 500" required
+                      class="w-full pl-10 pr-4 py-3 text-sm bg-stone-50 border border-stone-200 rounded-xl font-bold text-stone-900 placeholder:text-stone-400 transition-colors"
+                      oninput="updatePreview()"/>
+                  </div>
+                </div>
+                <!-- Expiry Date -->
+                <div>
+                  <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1.5">Expiry Date</label>
+                  <input type="date" name="expiry_date"
+                    class="w-full px-4 py-3 text-sm bg-stone-50 border border-stone-200 rounded-xl text-stone-700 transition-colors"/>
+                </div>
+                <!-- New Balance Preview -->
+                <div>
+                  <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1.5">New Balance Preview</label>
+                  <div class="px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+                    <span id="balancePreview" class="text-lg font-extrabold text-emerald-700 tabular-nums">{{ "{:,}".format(agr.credits) }}</span>
+                    <span class="text-xs text-emerald-600 ml-1">credits</span>
+                  </div>
+                </div>
+                <!-- Remarks -->
+                <div class="sm:col-span-2">
+                  <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1.5">Remarks</label>
+                  <textarea name="remarks" rows="2" placeholder="Add a note about this allocation (e.g., 'Initial allocation upon approval')"
+                    class="w-full px-4 py-3 text-sm bg-stone-50 border border-stone-200 rounded-xl placeholder:text-stone-400 resize-none transition-colors"></textarea>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md">
+                  <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1">toll</span> Allocate Credits
+                </button>
+                <a href="/admin-agreement/{{ agr.id }}" class="px-5 py-3 bg-white border border-stone-200 text-stone-700 rounded-xl text-sm font-semibold hover:bg-stone-50 transition-all">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- RIGHT: History (2 cols) -->
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-full fade-up" style="animation-delay:.10s">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2">
+              <span class="material-symbols-outlined text-stone-400" style="font-size:20px;font-variation-settings:'FILL' 1">history</span>
+              <p class="font-bold text-stone-800 text-sm">Allocation History</p>
+            </div>
+            {% if agr.allocation_history %}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[300px]">
+                <thead>
+                  <tr class="border-b border-stone-100 bg-stone-50/60">
+                    <th class="px-4 py-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider">Date</th>
+                    <th class="px-4 py-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider">Employee</th>
+                    <th class="px-4 py-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider text-right">Credits</th>
+                    <th class="px-4 py-3 text-[10px] font-bold text-stone-400 uppercase tracking-wider">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for h in agr.allocation_history|reverse %}
+                  <tr class="anim-row border-b border-stone-50 hover:bg-stone-50 transition-colors">
+                    <td class="px-4 py-3 text-stone-500 whitespace-nowrap">{{ h.date[:10] if h.date else 'N/A' }}</td>
+                    <td class="px-4 py-3 font-medium text-stone-700">{{ h.employee }}</td>
+                    <td class="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">+{{ "{:,}".format(h.credits_added) }}</td>
+                    <td class="px-4 py-3 text-stone-500 max-w-[120px] truncate" title="{{ h.remarks }}">{{ h.remarks or '—' }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 border-t border-stone-100 bg-stone-50/40 flex items-center justify-between">
+              <span class="text-xs text-stone-400">{{ agr.allocation_history|length }} allocation(s)</span>
+              <span class="text-xs font-bold text-stone-700">Total: {{ "{:,}".format(agr.allocation_history|sum(attribute='credits_added')) }} credits</span>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-stone-100 flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-stone-300" style="font-size:28px">history_toggle_off</span>
+              </div>
+              <p class="text-sm font-semibold text-stone-500">No allocations yet</p>
+              <p class="text-xs text-stone-400 mt-1">Allocation history will appear here after the first credit allocation.</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  function updatePreview() {
+    const current = {{ agr.credits }};
+    const input = parseInt(document.getElementById('creditsInput').value || '0', 10);
+    const newBalance = current + (isNaN(input) ? 0 : input);
+    document.getElementById('balancePreview').textContent = newBalance.toLocaleString('en-IN');
+  }
+</script>
+
+</body>
+</html>

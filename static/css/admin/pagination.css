@@ -1,0 +1,149 @@
+:root {
+    /* Base Pagination Colors - Admin/Employee (Blue) */
+    --pag-primary: #2563eb;
+    --pag-primary-hover: #eff6ff;
+    --pag-primary-ring: rgba(37, 99, 235, 0.15);
+    --pag-primary-shadow: rgba(37, 99, 235, 0.25);
+    
+    --pag-text: #475569;
+    --pag-border: #e2e8f0;
+    --pag-bg: #ffffff;
+}
+
+/* User Theme Overrides (Red) */
+/* User Theme Overrides (Brand Red) */
+.main-dashboard-content, .dummy-container, body[data-theme="user"] {
+    --pag-primary: #C41E1E;
+    --pag-primary-hover: #fff0f0;
+    --pag-primary-ring: rgba(196, 30, 30, 0.12);
+    --pag-primary-shadow: rgba(196, 30, 30, 0.25);
+}
+
+/* Pagination Container */
+.pagination-hidden {
+    display: none !important;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--pag-bg);
+    border-top: 1px solid var(--pag-border);
+    margin-top: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Info Text (e.g. "Showing 1-10 of 50 entries") */
+.pagination-info {
+    font-size: 13px;
+    color: var(--pag-text);
+    font-weight: 500;
+}
+
+.pagination-info span {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* Buttons Container */
+.pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Shared Button Styles */
+.page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 0.5px solid var(--pag-border);
+    border-radius: 8px;
+    background: var(--pag-bg);
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.page-btn .material-symbols-outlined {
+    font-size: 20px;
+}
+
+/* Button Focus States (Accessibility) */
+.page-btn:focus-visible:not(:disabled) {
+    border-color: var(--pag-primary);
+    box-shadow: 0 0 0 3px var(--pag-primary-ring);
+}
+
+/* Active Button State */
+.page-btn.active {
+    background: var(--pag-primary);
+    border-color: var(--pag-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px var(--pag-primary-shadow);
+}
+
+/* Disabled State */
+.page-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+}
+
+/* Ellipsis */
+.pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 36px;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .pagination-controls {
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+        padding: 16px;
+    }
+    
+    .pagination-info {
+        text-align: center;
+    }
+    
+    .pagination-buttons {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .page-numbers {
+        gap: 4px;
+    }
+    
+    .page-btn {
+        min-width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>{{ user.company }} | Company Insights</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<script src="/static/js/admin/pagination.js"></script>
+<style>
+    .stat-box {
+        border-left: 4px solid #ef4444;
+    }
+</style>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a class="active" href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main flex flex-col h-screen overflow-hidden bg-slate-50">
+<div class="flex-1 overflow-y-auto p-8">
+    <nav class="flex items-center gap-2 text-sm text-slate-500 mb-6">
+        <a href="/admin-companies" class="hover:text-red-600 transition-colors">Individual Search</a>
+        <span class="material-symbols-outlined text-xs">chevron_right</span>
+        <span class="font-bold text-slate-900">{{ user.company }}</span>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Sidebar: Company Info -->
+        <div class="lg:w-1/3 space-y-6">
+            <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl font-bold">
+                        {{ user.company[:1] }}
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">{{ user.company }}</h1>
+                        <p class="text-slate-500 text-sm">Client Account</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 text-slate-600">
+                        <span class="material-symbols-outlined text-slate-400">person</span>
+                        <span class="text-sm">{{ user.username }}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-slate-600">
+                        <span class="material-symbols-outlined text-slate-400">mail</span>
+                        <span class="text-sm">{{ user.email }}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-slate-600">
+                        <span class="material-symbols-outlined text-slate-400">call</span>
+                        <span class="text-sm">{{ user.phone if user.phone else "No phone added" }}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-slate-600">
+                        <span class="material-symbols-outlined text-slate-400">fingerprint</span>
+                        <span class="text-sm">{{ user.gstin if user.gstin else "No GSTIN added" }}</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-900 mb-4">Credit Summary</h3>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <span class="block text-4xl font-bold text-red-600">{{ user.credit_balance }}</span>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Available Credits</span>
+                    </div>
+                    <a href="/admin-add-credits" class="text-xs font-bold text-red-600 hover:underline">Manage Credits</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- Main Content: Requests and History -->
+        <div class="flex-1 space-y-8">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 stat-box">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Requests</p>
+                    <span class="text-2xl font-bold text-slate-900">{{ requests|length }}</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 stat-box" style="border-color: #22c55e;">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Reports Ready</p>
+                    <span class="text-2xl font-bold text-slate-900">{{ requests|selectattr('report_url')|list|length }}</span>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 stat-box" style="border-color: #3b82f6;">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Spent</p>
+                    <span class="text-2xl font-bold text-slate-900">{{ requests|length * 100 }} Credits</span>
+                </div>
+            </div>
+
+            <!-- Request History -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900">Request History</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 tracking-wider">
+                            <tr>
+                                <th class="px-6 py-4">ID</th>
+                                <th class="px-6 py-4">Target Company</th>
+                                <th class="px-6 py-4">Service</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4">Report</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-requests-body" class="text-sm text-slate-600 divide-y divide-slate-100">
+                            {% for req in requests %}
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 font-mono text-slate-900">#{{ req.request_id }}</td>
+                                <td class="px-6 py-4 text-slate-900">{{ req.target }}</td>
+                                <td class="px-6 py-4">{{ req.service if req.service else "Verification" }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="text-[11px] uppercase tracking-wider
+                                        {% if req.status == 'Delivered' or req.status == 'Completed' %}text-green-600
+                                        {% elif req.status == 'Pending' %}text-amber-600
+                                        {% else %}text-blue-600{% endif %}">
+                                        {{ req.status }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {% if req.report_url %}
+                                    <a href="{{ req.report_url }}" class="text-blue-600 hover:underline">
+                                        Download
+                                    </a>
+                                    {% else %}
+                                    <span class="text-slate-400 italic">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-20 text-center text-slate-400">
+                                    No requests made by this company yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div id="company-requests-pagination-footer" class="p-4 border-t border-slate-100"></div>
+            </section>
+
+            <!-- Transaction History -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900">Credit Transactions</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 tracking-wider">
+                            <tr>
+                                <th class="px-6 py-4">Date</th>
+                                <th class="px-6 py-4">Credits Added</th>
+                                <th class="px-6 py-4">Amount</th>
+                                <th class="px-6 py-4">TXN ID</th>
+                                <th class="px-6 py-4">Balance After</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-transactions-body" class="text-sm text-slate-600 divide-y divide-slate-100">
+                            {% for tx in transactions %}
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4">{{ tx.created_at_display if tx.created_at_display else "-" }}</td>
+                                <td class="px-6 py-4 text-green-600">+{{ tx.credits_added }}</td>
+                                <td class="px-6 py-4">Rs {{ "%.2f"|format(tx.amount_received) }}</td>
+                                <td class="px-6 py-4 font-mono text-xs">{{ tx.transaction_id }}</td>
+                                <td class="px-6 py-4 text-slate-900">{{ tx.available_balance }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-20 text-center text-slate-400">
+                                    No credit transactions recorded for this company.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div id="company-transactions-pagination-footer" class="p-4 border-t border-slate-100"></div>
+            </section>
+        </div>
+    </div>
+</div>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Request History Pagination
+        window.initTablePagination({
+            tableBodyId: "company-requests-body",
+            footerContainerId: "company-requests-pagination-footer",
+            rowSelector: "tr",
+            itemsPerPage: 5
+        });
+
+        // Initialize Transaction History Pagination
+        window.initTablePagination({
+            tableBodyId: "company-transactions-body",
+            footerContainerId: "company-transactions-pagination-footer",
+            rowSelector: "tr",
+            itemsPerPage: 5
+        });
+    });
+</script>
+
+</body>
+</html>
+
+

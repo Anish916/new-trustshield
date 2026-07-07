@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Credits Log | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/credit-log.css?v=20260529-credit-columns" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<script src="/static/js/admin/credit-log.js"></script>
+<script src="/static/js/admin/pagination.js"></script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a class="active" href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main credit-log-main">
+<header class="credit-log-header">
+<div>
+<p class="credit-eyebrow">Financial Operations</p>
+<h1>Credits Log</h1>
+<p>Track credit consumption, balance adjustments, and revenue generation.</p>
+</div>
+<div class="credit-actions">
+<button class="credit-outline-btn" type="button" id="export-csv-btn">
+<span class="material-symbols-outlined mr-3">file_download</span>
+Export CSV
+</button>
+</div>
+</header>
+
+<section class="credit-stats" aria-label="Credit log summary">
+<article class="credit-stat-card">
+<p>Total Revenue</p>
+<strong>Rs {{ "{:,.2f}".format(total_revenue) }}</strong>
+<span class="stat-positive"><span class="material-symbols-outlined mr-3">payments</span>Recorded payments</span>
+</article>
+<article class="credit-stat-card">
+<p>Total Credits Added</p>
+<strong>{{ "{:,}".format(total_credits_added) }}</strong>
+<span class="stat-positive"><span class="material-symbols-outlined mr-3">add_card</span>Including starting grants</span>
+</article>
+<article class="credit-stat-card">
+<p>Active Companies</p>
+<strong>{{ "{:,}".format(active_companies) }}</strong>
+<span><span class="material-symbols-outlined mr-3">group</span>With credit activity</span>
+</article>
+<article class="credit-stat-card">
+<p>Utilized Credit</p>
+<strong>{{ "{:,}".format(total_utilized_credit) }} Credits</strong>
+<span><span class="material-symbols-outlined mr-3">update</span>Total deductions</span>
+</article>
+</section>
+
+<section class="credit-log-panel" aria-labelledby="transaction-history-title">
+<div class="credit-table-toolbar">
+<div>
+<h2 id="transaction-history-title">Customer List Data</h2>
+<p id="credit-log-result-count">Showing {{ company_list|length }} of {{ company_list|length }} results</p>
+</div>
+<label class="credit-search">
+<span class="material-symbols-outlined mr-3">search</span>
+<input id="credit-log-search" placeholder="Search request, company, or type" type="search">
+</label>
+</div>
+
+<div class="credit-table-wrap">
+<table class="credit-table">
+<thead>
+<tr>
+<th>Company Name</th>
+<th>Total Credits Added</th>
+<th>Utilized Credit</th>
+<th>Available Balance</th>
+<th>Revenue Generated</th>
+</tr>
+</thead>
+<tbody id="credit-log-table-body">
+{% for item in company_list %}
+<tr class="cursor-pointer hover:bg-slate-50 transition-colors" onclick="openTransactionHistory({{ loop.index0 }})" data-search="{{ item.company }}">
+<td><strong>{{ item.company }}</strong></td>
+<td><span class="credit-added">{{ "{:,}".format(item.total_credits_added) }}</span></td>
+<td><span class="stat-alert" style="cursor: pointer; text-decoration: underline;">{{ "{:,}".format(item.utilized_credit) }}</span></td>
+<td><span class="credit-balance">{{ "{:,}".format(item.available_balance) }}</span></td>
+<td><span class="credit-earned text-emerald-600 font-semibold">Rs {{ "{:,.2f}".format(item.money_earned) }}</span></td>
+</tr>
+{% endfor %}
+<tr class="{% if company_list %}hidden{% endif %}" id="credit-log-empty-row">
+<td colspan="5">
+<div class="credit-empty-state">
+<span class="material-symbols-outlined mr-3">search_off</span>
+<p>No customer data found.</p>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="credit-pagination-footer" class="mt-4"></div>
+
+<!-- Transaction History Modal -->
+<div id="transaction-modal" class="hidden fixed inset-0 flex items-center justify-center bg-black/50 p-4" style="z-index: 2000;">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+            <div>
+                <h3 class="text-xl font-bold text-slate-900" id="modal-company-name">Company Transactions</h3>
+                <p class="text-sm text-slate-500 mt-1">Detailed view of all credits added and utilized.</p>
+            </div>
+            <button onclick="closeTransactionModal()" class="text-slate-400 hover:text-slate-600">
+                <span class="material-symbols-outlined mr-3">close</span>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1">
+            <table class="credit-table w-full">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Transaction time</th>
+                        <th>Description</th>
+                        <th>Credits Added</th>
+                        <th>Utilized Credit</th>
+                        <th>Available Balance</th>
+                        <th>Amount Received</th>
+                    </tr>
+                </thead>
+                <tbody id="modal-transaction-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const companiesData = {{ company_list | tojson }};
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const headers = [
+            "Company Name",
+            "Total Credits Added",
+            "Utilized Credit",
+            "Available Balance",
+            "Revenue Generated"
+        ];
+        
+        const csvRows = [];
+        csvRows.push(headers.join(","));
+        
+        companiesData.forEach(item => {
+            const row = [
+                item.company || "-",
+                item.total_credits_added || 0,
+                item.utilized_credit || 0,
+                item.available_balance || 0,
+                `Rs ${(item.money_earned || 0).toFixed(2)}`
+            ];
+            
+            const escaped = row.map(val => {
+                const stringVal = String(val);
+                if (stringVal.includes(",") || stringVal.includes('"') || stringVal.includes("\n") || stringVal.includes("\r")) {
+                    return `"${stringVal.replace(/"/g, '""')}"`;
+                }
+                return stringVal;
+            });
+            
+            csvRows.push(escaped.join(","));
+        });
+        
+        const csvContent = "\ufeff" + csvRows.join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Credits_Log_Summary_${new Date().toISOString().slice(0, 10)}.csv`);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+    
+    function openTransactionHistory(index) {
+        const company = companiesData[index];
+        document.getElementById('modal-company-name').textContent = company.company + " - Transaction History";
+        
+        const tbody = document.getElementById('modal-transaction-body');
+        tbody.innerHTML = '';
+        
+        company.transactions.forEach(t => {
+            const isDeduction = t.transaction_type === 'deduction';
+            const desc = t.description || (isDeduction ? 'Request Deduction' : 'Credit Add');
+                
+            const addedHtml = !isDeduction ? `<span class="credit-added">${t.credits_added || 0}</span>` : '0';
+            const deductedHtml = isDeduction ? `<span class="stat-alert">${t.credits_deducted || 0}</span>` : '0';
+            
+            const amountHtml = `<span class="text-emerald-600 font-semibold">Rs ${(t.amount_received || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="credit-request-id">${t.transaction_id || "-"}</td>
+                <td><span class="credit-valid">${t.created_at_display || "-"}</span></td>
+                <td>${desc}</td>
+                <td>${addedHtml}</td>
+                <td>${deductedHtml}</td>
+                <td><span class="credit-balance">${t.available_balance || 0}</span></td>
+                <td>${amountHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+        
+        document.getElementById('transaction-modal').classList.remove('hidden');
+    }
+    
+    function closeTransactionModal() {
+        document.getElementById('transaction-modal').classList.add('hidden');
+    }
+</script>
+
+</section>
+<div class="credit-toast" id="credit-log-toast" role="status" aria-live="polite"></div>
+</main>
+
+</body>
+</html>

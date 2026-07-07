@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Agreement | CRMPro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/request.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8f9fa; margin: 0; padding: 0; }
+    .main-container { max-width: 900px; margin: 20px auto 40px 280px; padding: 0 20px; }
+    .page-header { margin-bottom: 30px; }
+    .page-title { font-size: 32px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+    .page-subtitle { color: #6b7280; font-size: 15px; }
+    .form-card { background: white; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .form-section { margin-bottom: 32px; }
+    .section-title { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #e5e7eb; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+    .form-input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s; }
+    .form-input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .checkbox-group { display: flex; align-items: start; gap: 12px; padding: 12px; background: #f9fafb; border-radius: 8px; margin-bottom: 12px; }
+    .checkbox-group input[type="checkbox"] { margin-top: 2px; width: 18px; height: 18px; }
+    .checkbox-label { font-size: 14px; color: #374151; }
+    .btn-submit { width: 100%; padding: 14px; background: #dc2626; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+    .btn-submit:hover { background: #b91c1c; }
+    .alert { padding: 16px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Create Service Agreement</h1>
+      <p class="page-subtitle">Submit your agreement to request report generation credits</p>
+    </div>
+
+    {% if success %}
+    <div class="alert alert-success">
+      <span class="material-symbols-outlined">check_circle</span>
+      <span>{{ success }}</span>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-error">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/agreement" class="form-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      
+      <div class="form-section">
+        <h3 class="section-title">Company Information</h3>
+        <div class="form-group">
+          <label class="form-label">Company Name *</label>
+          <input type="text" name="company_name" class="form-input" value="{{ user_company }}" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">GSTIN *</label>
+            <input type="text" name="gstin" class="form-input" value="{{ user_gstin }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PAN Number</label>
+            <input type="text" name="pan_number" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Registered Address *</label>
+          <textarea name="registered_address" class="form-input" rows="3" required></textarea>
+        </div>
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-input" placeholder="Enter city" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State *</label>
+            <select name="state" class="form-input" required>
+              <option value="" disabled selected>Select state</option>
+              <optgroup label="States">
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Assam">Assam</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Goa">Goa</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Manipur">Manipur</option>
+                <option value="Meghalaya">Meghalaya</option>
+                <option value="Mizoram">Mizoram</option>
+                <option value="Nagaland">Nagaland</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Tripura">Tripura</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="West Bengal">West Bengal</option>
+              </optgroup>
+              <optgroup label="Union Territories">
+                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                <option value="Ladakh">Ladakh</option>
+                <option value="Lakshadweep">Lakshadweep</option>
+                <option value="Puducherry">Puducherry</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code *</label>
+            <input type="text" name="pincode" class="form-input" placeholder="e.g. 411034" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Contact Person *</label>
+            <input type="text" name="contact_person" class="form-input" value="{{ user_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" name="contact_mobile" class="form-input" value="{{ user_phone }}" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">Verification Checklist</h3>
+        <div class="checkbox-group">
+          <input type="checkbox" name="gstin_verified" value="true" id="gstin_verified" required>
+          <label for="gstin_verified" class="checkbox-label">I confirm that the GSTIN provided is verified and active</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="identity_verified" value="true" id="identity_verified" required>
+          <label for="identity_verified" class="checkbox-label">I confirm my identity has been verified</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Authorized Signatory Name *</label>
+          <input type="text" name="authorized_signatory_name" class="form-input" required>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="signature_uploaded" value="true" id="signature_uploaded" required>
+          <label for="signature_uploaded" class="checkbox-label">I confirm that signature has been uploaded</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="signature_valid_declaration" value="true" id="signature_valid" required>
+          <label for="signature_valid" class="checkbox-label">I declare that the signature is valid and authorized</label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">Credit Request</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Requested Credits *</label>
+            <input type="number" name="requested_credits" class="form-input" min="1" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Purpose / Remarks</label>
+          <textarea name="purpose" class="form-input" rows="3" placeholder="Describe your credit requirements..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">Terms & Conditions</h3>
+        <div class="checkbox-group">
+          <input type="checkbox" name="terms_accepted" value="true" id="terms" required>
+          <label for="terms" class="checkbox-label">I accept the Terms & Conditions of CRMPro</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="privacy_policy_accepted" value="true" id="privacy" required>
+          <label for="privacy" class="checkbox-label">I accept the Privacy Policy</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Submit Agreement</button>
+    </form>
+
+    {% if agreements and agreements|length > 0 %}
+    <div class="form-card">
+      <h3 class="section-title">Your Previous Agreements</h3>
+      <p style="color: #6b7280; font-size: 14px; margin-bottom: 16px;">You have {{ agreements|length }} agreement(s). <a href="/agreements" style="color: #667eea; font-weight: 600;">View all agreements</a></p>
+    </div>
+    {% endif %}
+  </main>
+</body>
+</html>

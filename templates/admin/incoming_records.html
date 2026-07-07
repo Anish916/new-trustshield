@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<script>
+  window.csrfToken = "{{ session.get('csrf_token', '') }}";
+</script>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Generate Request | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/admin/incoming-records.css" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<script src="/static/js/admin/incoming-records.js"></script>
+<script src="/static/js/admin/pagination.js"></script>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen" style="font-family: 'Inter', sans-serif;">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a class="active" href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main incoming-main">
+<header class="incoming-header">
+<div>
+<p class="incoming-eyebrow">Operations Intake</p>
+<h1>Generate Request</h1>
+<p>Enter records manually and track requested documents in one admin queue.</p>
+</div>
+<div class="incoming-summary">
+<span class="material-symbols-outlined mr-3">dataset</span>
+<strong id="record-count">{{ cases|length }}</strong>
+<span>records</span>
+</div>
+</header>
+
+<section class="record-panel" aria-labelledby="manual-record-title">
+<div class="panel-title">
+<div>
+<h2 id="manual-record-title">Manual Entry</h2>
+<p>Add a case record directly to the incoming queue.</p>
+</div>
+<span class="material-symbols-outlined mr-3">edit_note</span>
+</div>
+
+<form class="record-form" id="incoming-record-form">
+<input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+<label>
+<span>Case ID (Optional)</span>
+<input name="caseId" placeholder="Auto-generated if empty" type="text">
+</label>
+<label>
+<span>Date</span>
+<input name="date" required type="date" value="{{ today_date if today_date else '' }}">
+</label>
+<label>
+<span>Client</span>
+<input name="client" placeholder="Acme Finance" required type="text">
+</label>
+<label>
+<span>Target</span>
+<input name="target" placeholder="Vendor / Customer" required type="text">
+</label>
+<label>
+<span>Quantity</span>
+<input min="1" name="quantity" placeholder="1" required type="number" value="1">
+</label>
+<label>
+<span>Value</span>
+<input name="value" placeholder="₹25,000" required type="text">
+</label>
+<label>
+<span>External Agency</span>
+<input name="agency" placeholder="Agency name" type="text">
+</label>
+<label>
+<span>Agent Activity</span>
+<input name="agencySecondary" placeholder="Agent activity" type="text">
+</label>
+<label>
+<span>Agency Cost</span>
+<input name="agencyCost" placeholder="₹6,500" type="text">
+</label>
+<label>
+<span>Assigned To</span>
+<select name="assignedTo">
+<option value="Unassigned">Unassigned</option>
+{% for staff in staff_options %}
+<option value="{{ staff.name }}">{{ staff.name }} ({{ staff.role }})</option>
+{% endfor %}
+</select>
+</label>
+<label class="record-remark">
+<span>Remark</span>
+<textarea name="remark" placeholder="Add internal note"></textarea>
+</label>
+<button class="record-submit" type="submit">
+<span class="material-symbols-outlined mr-3">add_circle</span>
+Submit
+</button>
+</form>
+</section>
+
+<section class="record-panel table-panel" aria-labelledby="incoming-table-title">
+<div class="panel-title">
+<div>
+<h2 id="incoming-table-title">Requested Documents</h2>
+<p>Manual records and user-requested documents appear here.</p>
+</div>
+<div class="table-tools">
+<span class="material-symbols-outlined mr-3">search</span>
+<input id="incoming-search" placeholder="Search records..." type="search">
+</div>
+</div>
+
+<div class="record-table-wrap">
+<table class="record-table">
+<thead>
+<tr>
+<th>Case ID</th>
+<th>Date</th>
+<th>Client</th>
+<th>Target</th>
+
+<th>Quantity</th>
+<th>Value</th>
+<th>External Agency</th>
+<th>Agent Activity</th>
+<th>Agency Cost</th>
+<th>Assigned To</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody id="incoming-record-body">
+{% for item in cases %}
+<tr class="incoming-row" {% if (item.priority or '')|lower == 'high' %}style="background-color: #fff1f2;"{% endif %}>
+<td>{{ item.request_id }}</td>
+<td>{{ item.created_at_display if item.created_at_display else 'N/A' }}</td>
+<td>{{ item.client }}</td>
+<td>
+  <div style="display: flex; flex-direction: column; gap: 2px;">
+    <span>{{ item.target }}</span>
+    {% if item.target_company_code %}
+    <span style="font-size: 10px; font-weight: 400; color: #2563eb; background: #eff6ff; padding: 1px 4px; border-radius: 4px; border: 1px solid #dbeafe; display: inline-block; width: fit-content;">#{{ item.target_company_code }}</span>
+    {% endif %}
+  </div>
+</td>
+
+<td>{{ item.quantity if item.quantity else '1' }}</td>
+<td>{{ item.value if item.value else 'N/A' }}</td>
+<td>{{ item.agency if item.agency else 'Internal' }}</td>
+<td>{{ item.agency_secondary if item.agency_secondary else 'N/A' }}</td>
+<td>{{ item.agency_cost if item.agency_cost else '₹0' }}</td>
+<td>{{ item.assigned_to }}</td>
+<td>{{ item.remark if item.remark else '' }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<div id="incoming-pagination-footer" class="mt-4"></div>
+</section>
+</main>
+<div id="incoming-toast" style="position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; background: #333; color: #fff; border-radius: 8px; display: none; z-index: 1000;"></div>
+
+</body>
+</html>
+
+

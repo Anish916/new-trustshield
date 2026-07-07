@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://cdn.tailwindcss.com"><meta charset="utf-8"/>
+<script>
+  window.csrfToken = "{{ session.get('csrf_token', '') }}";
+</script>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Requests | CRMpro Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="/static/js/admin/request-log.js"></script>
+<script src="/static/js/admin/pagination.js"></script>
+<link href="/static/css/admin/request-log.css" rel="stylesheet"/>
+<link href="/static/css/admin/pagination.css" rel="stylesheet"/>
+<link href="/static/css/admin/navigation.css" rel="stylesheet"/>
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface flex overflow-hidden h-screen" style="font-family: 'Inter', sans-serif;">
+<aside class="admin-navbar">
+<div class="admin-top-section"><div class="admin-logo"><img alt="CRMpro Logo" src="/static/images/crmlogo.jpeg"/></div></div>
+<div class="admin-nav-left">
+<nav class="admin-nav-links">
+<a href="/admin-dashboard">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="active" href="/admin-requests">
+<span class="material-symbols-outlined mr-3">assignment</span>
+<span>Requests Received</span>
+{% if unassigned_count > 0 %}
+<span class="nav-notification-dot"></span>
+{% endif %}
+</a>
+<a href="/admin-incoming-records">
+<span class="material-symbols-outlined mr-3">inventory_2</span>
+<span>Incoming Records</span>
+</a>
+<a href="/admin-companies">
+<span class="material-symbols-outlined mr-3">corporate_fare</span>
+<span>Search</span>
+</a>
+<a href="/admin-client-overview">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Client Overview</span>
+</a>
+<a href="/admin-credit-log">
+<span class="material-symbols-outlined mr-3">receipt_long</span>
+<span>Credit log</span>
+</a>
+
+<a href="/admin-add-credits">
+<span class="material-symbols-outlined mr-3">add_card</span>
+<span>Add credits</span>
+</a>
+<a href="/admin-add-employee">
+<span class="material-symbols-outlined mr-3">person_add</span>
+<span>Employee</span>
+</a>
+<a href="/admin-agreements">
+<span class="material-symbols-outlined mr-3">description</span>
+<span>Agreements</span>
+</a><a href="/admin-audit-log">
+<span class="material-symbols-outlined mr-3">history</span>
+<span>Audit Log</span>
+</a>
+<a href="/logout">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span>Logout</span>
+</a>
+</nav>
+</div>
+<div class="admin-bottom-section">
+<div class="admin-badge">
+<span class="material-symbols-outlined mr-3">admin_panel_settings</span>
+<span>Admin Console</span>
+</div>
+</div>
+</aside>
+
+<main class="admin-main flex flex-col h-screen overflow-hidden">
+<div class="flex-1 overflow-y-auto custom-scrollbar p-margin-desktop bg-surface">
+<div class="mb-stack-lg request-admin-header">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary">Requests</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Assign work, attach reports, and publish status updates to the user side.</p>
+</div>
+<div class="request-live-badge">
+<span class="material-symbols-outlined mr-3">sync</span>
+<span>Live status sync</span>
+</div>
+</div>
+
+{% if unassigned_count > 0 %}
+<div class="attention-banner" id="unassigned-banner" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #FFFBEB; border: 1px solid #FEF3C7; border-radius: 12px; margin-bottom: 24px;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <span class="material-symbols-outlined" style="color: #D97706;">priority_high</span>
+    <div class="banner-text" style="color: #92400E; font-weight: 500;">
+      <strong>Attention Required:</strong> You have <span>{{ unassigned_count }}</span> requests awaiting analyst assignment.
+    </div>
+  </div>
+  <button id="filter-unassigned-btn" style="padding: 8px 16px; background: #F59E0B; color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer;">
+    View All Unassigned
+  </button>
+</div>
+{% endif %}
+
+<section class="request-admin-panel">
+<div class="employee-status-panel">
+<div>
+<h3>Employee Task Status</h3>
+<p>Search an employee name to see pending, assigned, and completed work.</p>
+</div>
+<label class="request-search">
+<span class="material-symbols-outlined mr-3">person_search</span>
+<input id="employee-status-search" placeholder="Search employee name" type="search">
+</label>
+<div class="employee-status-summary" id="employee-status-summary" aria-live="polite">
+<span>Pending: <strong id="employee-pending-count">0</strong></span>
+<span>Assigned: <strong id="employee-assigned-count">0</strong></span>
+<span>Completed: <strong id="employee-completed-count">0</strong></span>
+</div>
+<div class="employee-task-results" id="employee-task-results" aria-live="polite">
+<p class="employee-task-hint">Search an employee to view their tasks.</p>
+<section class="employee-task-group" data-task-group="pending">
+<h4>Pending Tasks</h4>
+<div class="employee-task-group-list" id="employee-pending-list"></div>
+</section>
+<section class="employee-task-group" data-task-group="assigned">
+<h4>Assigned Tasks</h4>
+<div class="employee-task-group-list" id="employee-assigned-list"></div>
+</section>
+<section class="employee-task-group" data-task-group="completed">
+<h4>Completed Tasks</h4>
+<div class="employee-task-group-list" id="employee-completed-list"></div>
+</section>
+</div>
+</div>
+<div class="request-table-toolbar">
+<div>
+<h3>Request Queue</h3>
+<p>Status selected here is reflected on the user tracking page.</p>
+</div>
+<div class="flex items-center gap-4">
+  <button id="download-excel-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-10 px-4 rounded-xl flex items-center gap-2 shadow-sm transition-all focus:outline-none" style="font-size: 13px;">
+    <span class="material-symbols-outlined text-lg">download</span>
+    Download Excel
+  </button>
+  <label class="request-search">
+    <span class="material-symbols-outlined mr-3">search</span>
+    <input id="request-table-search" placeholder="Search request, client, or target" type="search">
+  </label>
+</div>
+</div>
+
+<div class="request-filter-tabs" id="request-filter-tabs">
+  <button class="filter-tab active" data-filter="all">
+    <span class="material-symbols-outlined mr-3">list</span>
+    All
+    <span class="filter-tab-count" id="filter-count-all">0</span>
+  </button>
+  <button class="filter-tab filter-tab-unassigned" data-filter="unassigned">
+    <span class="material-symbols-outlined mr-3">person_off</span>
+    Unassigned
+    <span class="filter-tab-count" id="filter-count-unassigned">0</span>
+  </button>
+  <button class="filter-tab" data-filter="assigned">
+    <span class="material-symbols-outlined mr-3">person</span>
+    Assigned
+    <span class="filter-tab-count" id="filter-count-assigned">0</span>
+  </button>
+  <button class="filter-tab" data-filter="pending">
+    <span class="material-symbols-outlined mr-3">pending_actions</span>
+    Pending
+    <span class="filter-tab-count" id="filter-count-pending">0</span>
+  </button>
+  <button class="filter-tab" data-filter="completed">
+    <span class="material-symbols-outlined mr-3">task_alt</span>
+    Completed
+    <span class="filter-tab-count" id="filter-count-completed">0</span>
+  </button>
+  <button class="filter-tab filter-tab-high-priority" data-filter="high-priority">
+    <span class="material-symbols-outlined mr-3">priority_high</span>
+    High Priority
+    <span class="filter-tab-count" id="filter-count-high-priority">0</span>
+  </button>
+</div>
+
+<div class="request-table-wrap">
+<table class="request-admin-table">
+<thead>
+<tr>
+<th>Request ID</th>
+<th>Client Name</th>
+<th>Target Name</th>
+<th>Zone</th>
+<th>Assigned To</th>
+<th>Assign</th>
+<th>Agency Name</th>
+<th>Agency Activity</th>
+<th>Status</th>
+<th>Due Date</th>
+<th>View Report</th>
+</tr>
+</thead>
+<tbody id="request-table-body">
+{% for item in requests %}
+<tr data-request-id="{{ item.request_id }}" 
+    {% if (item.priority or '')|lower == 'high' %}style="background-color: #fff1f2;"{% elif item.is_expired %}style="background-color: #fffbeb; box-shadow: inset 4px 0 0 0 #f59e0b;"{% endif %}
+    data-priority="{{ item.priority }}"
+    data-search="{{ item.request_id }} {{ item.client }} {{ item.target }} {{ item.target_company_code or '' }} {{ item.assigned_to }} {{ item.agency_name or '' }} {{ item.agency_activity or '' }}" 
+    data-assigned-to="{{ item.assigned_to|lower }}" 
+    data-task-status="{{ item.status }}"
+    data-due-to="{{ item.due_to or '' }}">
+<td class="font-mono">
+  <div style="display: flex; flex-direction: column; gap: 2px;">
+    <span>#{{ item.request_id }}</span>
+    <span style="font-size: 10px; font-weight: 400; color: #64748b;">{{ item.created_at_display or 'N/A' }}</span>
+    {% if item.request_type == 'Bulk' %}
+    <span style="font-size: 10px; font-weight: 700; color: #7c3aed; background: #ede9fe; padding: 1px 5px; border-radius: 4px; border: 1px solid #c4b5fd; display: inline-block; width: fit-content; margin-top: 2px;">BULK</span>
+    {% if item.bulk_companies %}
+    <button class="bulk-toggle-btn" type="button" data-target="{{ item.request_id }}" style="margin-top: 4px;">
+      <span class="material-symbols-outlined" style="font-size:13px;">expand_more</span>
+      <span class="bulk-toggle-label">View {{ item.bulk_companies|length }}</span>
+    </button>
+    {% endif %}
+    {% endif %}
+  </div>
+</td>
+<td class="client-cell">{{ item.client }}</td>
+<td class="target-cell">
+  <div style="display: flex; flex-direction: column; gap: 2px;">
+    <span>{{ item.target }}</span>
+    {% if item.target_company_code %}
+    <span style="font-size: 10px; font-weight: 400; color: #2563eb; background: #eff6ff; padding: 1px 4px; border-radius: 4px; border: 1px solid #dbeafe; display: inline-block; width: fit-content;">#{{ item.target_company_code }}</span>
+    {% endif %}
+  </div>
+</td>
+<td class="zone-cell">{{ item.zone or 'N/A' }}</td>
+<td>
+<select class="assigned-input" data-original-assignee="{{ item.assigned_to }}">
+<option value="Unassigned" {% if item.assigned_to == 'Unassigned' %}selected{% endif %}>Unassigned</option>
+{% for emp in employees %}
+<option value="{{ emp }}" {% if item.assigned_to == emp %}selected{% endif %}>{{ emp }}</option>
+{% endfor %}
+</select>
+</td>
+<td>
+<button class="assign-request-button" type="button" {% if item.assigned_to != 'Unassigned' %}style="display: none;"{% endif %}>
+<span class="material-symbols-outlined mr-3">assignment_ind</span>
+Assign
+</button>
+<div class="assigned-badge" {% if item.assigned_to == 'Unassigned' %}style="display: none;"{% else %}style="display: flex; align-items: center; gap: 4px; color: #10b981; font-weight: 700; font-size: 11px; text-transform: uppercase;"{% endif %}>
+  <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+  Assigned
+</div>
+</td>
+<td>
+  {% if item.photo_option == 'with_photos' %}
+    <input type="text" class="agency-name-input" placeholder="Agency" value="{{ item.agency_name or '' }}" style="font-size:11px;padding:3px 7px;border:1px solid #e2e8f0;border-radius:6px;width:110px;font-family:inherit;outline:none;">
+  {% else %}
+  <span style="color:#cbd5e1;font-size:11px;font-weight:500;">Standard</span>
+  {% endif %}
+</td>
+<td>
+  {% if item.photo_option == 'with_photos' %}
+    <input type="text" class="agency-activity-input" placeholder="Activity" value="{{ item.agency_activity or '' }}" style="font-size:11px;padding:3px 7px;border:1px solid #e2e8f0;border-radius:6px;width:110px;font-family:inherit;outline:none;">
+  {% else %}
+  <span style="color:#cbd5e1;font-size:11px;font-weight:500;">Standard</span>
+  {% endif %}
+</td>
+<td>
+<select class="status-select">
+<option value="Pending" {% if item.status == "Pending" %}selected{% endif %}>Pending</option>
+<option value="In Progress" {% if item.status == "In Progress" or item.status == "Risk Analysis" %}selected{% endif %}>Risk Analysis</option>
+<option value="Report Generated" {% if item.status == "Report Generated" %}selected{% endif %}>Report Generated</option>
+<option value="Delivered" {% if item.status == "Delivered" %}selected{% endif %}>Delivered</option>
+</select>
+</td>
+
+<td class="due-to-cell">{{ item.due_to_display or 'N/A' }}</td>
+<td>
+{% if item.report_url %}
+<div style="display: flex; align-items: center; gap: 10px;">
+  <a class="report-download-link" href="{{ item.report_url }}">
+    Download
+  </a>
+  <label title="Update Report" style="cursor: pointer; color: #2563eb; display: flex; align-items: center;" class="hover:text-blue-700 transition-colors">
+    <input type="file" class="admin-report-input" hidden>
+    <span class="material-symbols-outlined" style="font-size: 18px;">upload_file</span>
+  </label>
+</div>
+{% elif item.suggested_report %}
+<button type="button" class="deliver-suggested-btn" 
+        data-req-id="{{ item.request_id }}"
+        data-report-file="{{ item.suggested_report.report_file }}"
+        data-report="{{ item.suggested_report.report }}"
+        data-report-url="{{ item.suggested_report.report_url }}"
+        style="background: #10b981; color: white; border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">
+  Deliver Existing
+</button>
+{% else %}
+<span style="color:#cbd5e1;font-size:11px;font-style:italic;">Awaiting Upload</span>
+{% endif %}
+</td>
+</tr>
+{% if item.request_type == 'Bulk' and item.bulk_companies %}
+<tr class="bulk-expand-row" data-bulk-for="{{ item.request_id }}" style="display: none;">
+  <td colspan="11" style="padding: 0; background: #f8faff; border-bottom: 2px solid #e0e7ff;">
+    <div class="bulk-companies-drawer">
+      <div class="bulk-drawer-header">
+        <span class="material-symbols-outlined" style="font-size:18px; color:#7c3aed;">table_view</span>
+        <strong>Companies in this Bulk Request</strong>
+        <span class="bulk-drawer-count">{{ item.bulk_companies|length }} companies</span>
+      </div>
+      <div class="bulk-drawer-table-wrap">
+        <table class="bulk-drawer-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Corporate Name</th>
+              <th>Customer Code</th>
+              <th>Legal Entity</th>
+              <th>Address</th>
+              <th>State</th>
+              <th>City</th>
+              <th>Pincode</th>
+              <th>GSTIN</th>
+              <th>Photos Required</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for co in item.bulk_companies %}
+            <tr>
+              <td class="bulk-row-num">{{ loop.index }}</td>
+              <td class="bulk-name-cell"><strong>{{ co.company_name or '—' }}</strong></td>
+              <td>{{ co.company_code or '—' }}</td>
+              <td>{{ co.legal_entity or '—' }}</td>
+              <td class="bulk-addr-cell">{{ co.address or '—' }}</td>
+              <td>{{ co.state or '—' }}</td>
+              <td>{{ co.city or '—' }}</td>
+              <td>{{ co.pincode or '—' }}</td>
+              <td class="bulk-gst-cell">{{ co.gst_number or '—' }}</td>
+              <td>
+                {% set pv = (co.photo_option or '')|lower %}
+                {% if pv in ['yes', 'y', 'with_photos', 'with photos'] %}
+                  <span class="bulk-photo-yes">Yes</span>
+                {% else %}
+                  <span class="bulk-photo-no">No</span>
+                {% endif %}
+              </td>
+              <td>
+                <select class="bulk-priority-select"
+                        data-req-id="{{ item.request_id }}"
+                        data-row-num="{{ co.row_number }}">
+                  <option value="High"   {% if (co.priority or 'Medium') == 'High'   %}selected{% endif %}>🔴 High</option>
+                  <option value="Medium" {% if (co.priority or 'Medium') == 'Medium' %}selected{% endif %}>🟡 Medium</option>
+                  <option value="Low"    {% if (co.priority or 'Medium') == 'Low'    %}selected{% endif %}>🟢 Low</option>
+                </select>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </td>
+</tr>
+{% endif %}
+{% endfor %}
+<tr class="hidden" id="empty-request-row">
+<td colspan="11">
+<div class="empty-request-state">
+<span class="material-symbols-outlined mr-3">search_off</span>
+<p>No requests match your search.</p>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="request-pagination-footer" class="mt-4"></div>
+</section>
+</div>
+</main>
+
+</body>
+<style>
+/* ─── Bulk Toggle Button ───────────────────────────────────── */
+.bulk-toggle-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; font-size: 11px; font-weight: 600;
+  color: #7c3aed; background: #f5f3ff; border: 1px solid #ddd6fe;
+  border-radius: 6px; cursor: pointer; font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.bulk-toggle-btn:hover { background: #ede9fe; }
+.bulk-toggle-btn.open { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.bulk-toggle-btn.open .material-symbols-outlined { transform: rotate(180deg); }
+
+/* ─── Bulk Companies Drawer ─────────────────────────────────── */
+.bulk-companies-drawer {
+  padding: 16px 20px 20px;
+}
+.bulk-drawer-header {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700; color: #3730a3;
+  margin-bottom: 12px;
+}
+.bulk-drawer-count {
+  margin-left: auto;
+  font-size: 11px; font-weight: 600; color: #7c3aed;
+  background: #ede9fe; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid #c4b5fd;
+}
+.bulk-drawer-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #e0e7ff;
+  box-shadow: 0 2px 8px rgba(79,70,229,0.06);
+}
+.bulk-drawer-table {
+  width: 100%; min-width: 960px;
+  border-collapse: separate; border-spacing: 0;
+  font-size: 12px;
+}
+.bulk-drawer-table th {
+  background: #eef2ff; color: #4338ca;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; padding: 9px 12px;
+  text-align: left; white-space: nowrap;
+  border-bottom: 1px solid #c7d2fe;
+}
+.bulk-drawer-table td {
+  padding: 9px 12px; border-bottom: 1px solid #e8edf5;
+  color: #1e293b; vertical-align: top;
+  white-space: nowrap;
+}
+.bulk-drawer-table tbody tr:last-child td { border-bottom: none; }
+.bulk-drawer-table tbody tr:hover { background: #f0f4ff; }
+.bulk-row-num { font-weight: 700; color: #94a3b8; width: 32px; text-align: center; }
+.bulk-name-cell { white-space: normal; max-width: 180px; word-break: break-word; }
+.bulk-addr-cell { white-space: normal; max-width: 200px; word-break: break-word; }
+.bulk-gst-cell { font-family: "SF Mono", "Fira Code", monospace; font-size: 11px; color: #334155; }
+.bulk-photo-yes {
+  display: inline-block; padding: 1px 7px; border-radius: 99px;
+  background: #d1fae5; color: #065f46; font-size: 11px; font-weight: 700;
+  border: 1px solid #6ee7b7;
+}
+.bulk-photo-no {
+  display: inline-block; padding: 1px 7px; border-radius: 99px;
+  background: #f1f5f9; color: #94a3b8; font-size: 11px; font-weight: 600;
+  border: 1px solid #e2e8f0;
+}
+.bulk-priority-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.bulk-priority-high { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.bulk-priority-medium { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.bulk-priority-low { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+/* ─── Bulk Priority Dropdown ─────────────────────────────── */
+.bulk-priority-select {
+  height: 28px;
+  padding: 0 24px 0 8px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center;
+  -webkit-appearance: none; appearance: none;
+  font-size: 11px; font-weight: 700; font-family: inherit;
+  color: #1e293b; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.bulk-priority-select:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+.bulk-priority-select.saved { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+.bulk-priority-select.error { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // ── Bulk expand/collapse toggle ──────────────────────────
+  document.querySelectorAll('.bulk-toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var reqId = btn.dataset.target;
+      var expandRow = document.querySelector('.bulk-expand-row[data-bulk-for="' + reqId + '"]');
+      if (!expandRow) return;
+      var isOpen = expandRow.style.display !== 'none';
+      expandRow.style.display = isOpen ? 'none' : 'table-row';
+      btn.classList.toggle('open', !isOpen);
+      var label = btn.querySelector('.bulk-toggle-label');
+      if (label) {
+        var count = expandRow.querySelectorAll('tbody tr').length;
+        label.textContent = isOpen ? 'View ' + count : 'Hide';
+      }
+    });
+  });
+
+  // ── Bulk per-company priority save ───────────────────────
+  document.addEventListener('change', function(e) {
+    if (!e.target.matches('.bulk-priority-select')) return;
+    var sel = e.target;
+    var reqId   = sel.dataset.reqId;
+    var rowNum  = parseInt(sel.dataset.rowNum, 10);
+    var priority = sel.value;
+
+    fetch('/admin-bulk-company-priority', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': window.csrfToken || ''
+      },
+      body: JSON.stringify({ request_id: reqId, row_number: rowNum, priority: priority })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      sel.classList.remove('saved', 'error');
+      sel.classList.add(data.ok ? 'saved' : 'error');
+      setTimeout(function() { sel.classList.remove('saved', 'error'); }, 1800);
+    })
+    .catch(function() {
+      sel.classList.add('error');
+      setTimeout(function() { sel.classList.remove('error'); }, 1800);
+    });
+  });
+});
+</script>
+</html>
+
+

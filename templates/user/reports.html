@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/static/js/page-loader.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Reports | CRMpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/request.css?v=20260619-darknavbar-v2">
+  <link rel="stylesheet" href="/static/css/admin/pagination.css">
+  <script src="/static/js/admin/pagination.js"></script>
+<link rel="stylesheet" href="/static/css/reports.css?v=20260625-filterwidth">
+<link href="/static/css/typography.css?v=20260630-text" rel="stylesheet"/>
+</head>
+<body>
+  <div id="navbar-container">{% include 'partials/navbar.html' %}</div>
+  <main class="dummy-container">
+<section class="dummy-hero rrc-hero">
+  <div class="rrc-hero-left">
+    <div class="rrc-accent-bar"></div>
+    <div>
+      <p class="tracking-label rrc-eyebrow">REPORT CENTER</p>
+      <h3 class="rrc-title">Risk Reports Center</h3>
+       </div>
+  </div>
+  <button id="export-excel-btn" class="rrc-excel-btn">
+    <span class="material-symbols-outlined">download</span>
+    Download Excel
+  </button>
+</section>
+
+<!-- Stat cards -->
+
+<!-- Filter bar -->
+<div class="rrc-filter-bar">
+  <label class="rrc-search-wrap">
+    <span class="material-symbols-outlined rrc-search-icon">search</span>
+    <input id="report-search-input" type="search" placeholder="Search by ID, company, city, state..." class="rrc-search-input">
+  </label>
+  <div class="rrc-filter-dropdowns">
+    <select id="rrc-filter-status" class="rrc-filter-select">
+      <option value="">Status</option>
+      <option value="pending">Pending</option>
+      <option value="data analysis">Data Analysis</option>
+      <option value="report completed">Report Completed</option>
+      <option value="delivered">Delivered</option>
+    </select>
+    <select id="rrc-filter-state" class="rrc-filter-select">
+      <option value="">State</option>
+    </select>
+    <button id="rrc-reset-btn" class="rrc-reset-btn">
+      <span class="material-symbols-outlined">refresh</span>
+      Reset
+    </button>
+  </div>
+</div>
+
+    <section class="report-list risk-report-card" id="report-list-container">
+      <div class="empty-state" style="text-align: center; padding: 40px;">
+        <span class="material-symbols-outlined" style="font-size: 48px; color: #cbd5e1;">description</span>
+        <p style="color: #64748b; margin-top: 10px;">Loading your reports...</p>
+      </div>
+    </section>
+  </main>
+  </div>
+  </div>
+  </div>
+
+  <script src="/static/js/navbar.js?v=20260619-darknavbar-v2"></script>
+  <script src="/static/js/reports.js?v=20260623"></script>
+<footer style="padding: 14px 24px; text-align: center; margin-top: 20px; border-top: 1px solid #edf1f7; display: flex; justify-content: center; align-items: center; gap: 16px;">
+  <span style="color: #94a3b8; font-size: 13px;">© 2026 CRMpro. All rights reserved.</span>
+  <a href="/disclaimer" style="color: #94a3b8; text-decoration: none; font-weight: 400; font-size: 13px; transition: all 0.2s;" onmouseover="this.style.color='#64748b'; this.style.textDecoration='underline'" onmouseout="this.style.color='#94a3b8'; this.style.textDecoration='none'">Disclaimer</a>
+</footer>
+</body>
+</html>

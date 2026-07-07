@@ -1,0 +1,355 @@
+/* TRACKING LAYOUT */
+    .tracking-layout-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 100vh;
+      margin-left: 260px;
+      animation: dropCard 0.7s ease both;
+      transition: grid-template-columns 300ms ease;
+    }
+
+    .request-sidebar {
+      background: #fff;
+      border-right: 1px solid #e2e7f1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      transition: width 300ms ease;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .sidebar-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #071635;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-header > .material-symbols-outlined {
+      margin-left: auto;
+    }
+
+    /* HAMBURGER TOGGLE (SIDEBAR PANEL) */
+    .sidebar-toggle-btn,
+    .mobile-sidebar-toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #071635;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn {
+      padding: 6px;
+      border-radius: 8px;
+      transition: background 200ms ease;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .sidebar-toggle-btn .material-symbols-outlined,
+    .mobile-sidebar-toggle-btn .material-symbols-outlined {
+      font-size: 22px;
+    }
+
+    /* DESKTOP COLLAPSED STATE (icon-only, 80px) */
+    .request-sidebar.collapsed {
+      width: 80px;
+    }
+
+    .request-sidebar.collapsed .sidebar-header {
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px 0;
+    }
+
+    .request-sidebar.collapsed .sidebar-header h2 {
+      display: none;
+    }
+
+    .request-sidebar.collapsed .sidebar-header > .material-symbols-outlined {
+      margin-left: 0;
+    }
+
+    .request-sidebar.collapsed .request-list {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    /* PAGE SHIFT: collapse the grid column itself so main content reflows,
+       not just the sidebar element. Scoped to desktop widths only — the
+       1100px/900px/700px breakpoints below already use a different
+       (single-column / off-canvas) layout where this doesn't apply. */
+    @media (min-width: 1101px) {
+      .tracking-layout-grid:has(> .request-sidebar.collapsed) {
+        grid-template-columns: 80px 1fr;
+      }
+    }
+
+    /* MOBILE TOGGLE BUTTON (hidden on desktop) */
+    .mobile-sidebar-toggle-btn {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1001;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e7f1;
+      box-shadow: 0 4px 12px rgba(7, 29, 73, 0.12);
+    }
+
+    /* MOBILE BACKDROP */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 29, 73, 0.4);
+      z-index: 999;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+
+
+    .tracking-main-content {
+      padding: 40px;
+      background: #f5f7fb;
+    }
+
+    /* SELECTION PANEL */
+    .selection-panel-card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid #e2e7f1;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .search-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #ff3131;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .search-field:focus-within {
+      border-color: #ff3131;
+      box-shadow: 0 0 0 3px rgba(255, 49, 49, 0.1);
+      background: #fff;
+    }
+
+    .search-field input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-weight: 600;
+    }
+
+    .search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #e2e7f1;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      margin-top: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .result-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .result-item:hover {
+      background: #f8fafc;
+    }
+
+
+
+    .result-item.high-priority {
+      background-color: #fff1f2;
+    }
+    .result-item.high-priority:hover {
+      background-color: #ffe4e6;
+    }
+
+    .selection-guide {
+      flex: 0 0 300px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1100px) {
+      .tracking-layout-grid {
+        grid-template-columns: 1fr;
+        margin-left: 260px; /* Keep margin for fixed navbar until 700px */
+      }
+      .request-sidebar {
+        height: 300px;
+        position: relative;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e2e7f1;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .tracking-layout-grid {
+        margin-left: 220px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .tracking-layout-grid {
+        margin-left: 0;
+      }
+
+      .request-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform 300ms ease;
+        z-index: 1000;
+      }
+
+      .request-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .request-sidebar.collapsed {
+        width: 280px;
+      }
+
+      .request-sidebar.collapsed .sidebar-header {
+        flex-direction: row;
+        padding: 24px 20px;
+      }
+
+      .request-sidebar.collapsed .sidebar-header h2 {
+        display: block;
+      }
+
+      .request-sidebar.collapsed .sidebar-header > .material-symbols-outlined {
+        margin-left: auto;
+      }
+
+      .request-sidebar.collapsed .request-list {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Mobile: keep sidebar search visible when panel slides open */
+      .request-sidebar.collapsed .sidebar-search-wrapper {
+        opacity: 1;
+        pointer-events: auto;
+        max-height: 80px;
+        padding: 12px 12px 4px;
+      }
+
+      .mobile-sidebar-toggle-btn {
+        display: flex;
+      }
+    }
+
+    /* ── SIDEBAR SEARCH ── */
+    .sidebar-search-wrapper {
+      padding: 12px 12px 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+      max-height: 80px;
+      transition: opacity 250ms ease, max-height 250ms ease, padding 250ms ease;
+    }
+
+    .sidebar-search-wrapper .search-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #ff3131;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-search-wrapper .search-field .material-symbols-outlined {
+      color: #9aa5bd;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-search-wrapper .search-field input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      color: #071635;
+    }
+
+    .sidebar-search-wrapper .search-field input::placeholder {
+      color: #9aa5bd;
+      font-weight: 400;
+    }
+
+    .sidebar-search-wrapper .search-field:focus-within {
+      border-color: #ff3131;
+      box-shadow: 0 0 0 3px rgba(255, 49, 49, 0.1);
+      background: #fff;
+    }
+
+    /* Collapsed (desktop): hide sidebar search */
+    .request-sidebar.collapsed .sidebar-search-wrapper {
+      opacity: 0;
+      pointer-events: none;
+      max-height: 0;
+      padding: 0 12px;
+    }
